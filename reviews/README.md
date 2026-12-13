@@ -52,7 +52,7 @@ The first-marker bound uses the old head variable. The mathematical review also 
 
 The initial dependency audit found classical choice in a library argument about deleting a label and in proofs of impossible cases. [Direct list arguments](../HP/Enumerate.lean) and explicit contradictions removed it. Of the 50 added [named checks](../checks/axioms.txt), only `family_decision` uses choice, through the earlier theorem about unbounded families.
 
-The [solver](../HP/Extend.lean) distinguishes a finite counterexample from a type it cannot settle. Its unrestricted soundness and its completeness on the supported fragment have separate proofs. The full decision question remains open in this project.
+The [solver](../HP/Extend.lean) distinguishes a finite counterexample from a type it cannot settle. Its unrestricted soundness and its completeness on the supported fragment have separate proofs. This checkpoint left the full decision question open. The [unrestricted proof](#unrestricted-coverage) below resolves it.
 
 ## Small search comparison
 
@@ -101,3 +101,21 @@ A separate Lean review traced the reindexing, empty cases, shared arrow choice, 
 The article keeps the previous 15 numbered results, all eight references and the public PDF path. The new proofs are in Sections 9.4–12. All declaration links now appear in the verification appendix. The conversion retained the earlier inline mathematics, with an automatic end-of-proof symbol and a realigned span display. We inspected all 28 pages and checked the standalone source package against the PDF. These are internal reviews.
 
 The independent article review found all 121 earlier declaration links in the appendix alongside 30 new ones. We narrowed the introduction to the finite-table presentation used by the proof, identified the project on the title page and retained the existing credit and disclosure in Section 13.
+
+## Unrestricted coverage
+
+The [proof revision](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/d20fdc1149f653bede9cac881a2c0e9f73d65b1b) removes the sign conditions for the new one-way transfer. The earlier two-way result and the original algorithms remain available. The new proof never bounds a successful witness by the target alone.
+
+### Lean and mathematical checks
+
+An independent internal reader checked the new Lean statements against the typing rules and tree definition. The review followed the de Bruijn shifts, the permutation in both orders, the two budgets, the row and tag cases and the transfer through neutral components. The public theorems quantify over arbitrary targets and finite lists. They take no marker restriction, no external decision procedure and no hypothesis that the transfer works.
+
+The reader asked for an explicit depth convention. The revised theorem counts edges below the first lambda. A variable also represents a node of arity zero with any remaining depth allowance. The review checked the three arity cases of the [worked example](../HP/Trio.lean), the failure of all three proper two-demand sublists and the sharp width family.
+
+A second independent internal reader compared Section 13 with the formal proofs. We clarified the local cutoff at a child, the variable bound by a marker, the transport of the permutation and the induction on the neutral spine. The marker corollary now gives the truncation to depth zero explicitly. These were changes to the exposition. The proof revision already handled these cases.
+
+### Reproduction and article checks
+
+The [clean replay](../evidence/verification.json) covers 85 modules, 3,553 declarations and 358 named dependencies. All 70 new named checks use at most `propext` and `Quot.sound`. The five older uses of `Classical.choice` in the named checks concern family criteria. We checked the [regressions](../checks/Samples.lean) with warnings as errors. The direct and table decisions agreed with the earlier total answers on all 1,296 types in that pool. A slow test on a failed deep marker led to a proved shortcut for the widest first sample. Replaying the committed proof archive regenerated the same verification receipt. The example count uses the recurrence in Section 13.3 and is separate from the kernel verification.
+
+The revised article preserves the earlier statements, examples, 151 declaration links and eight references. It adds 33 declaration links. We checked every rendered page, the embedded fonts, section references, local links and the standalone build. The source archive reproduces the 33-page PDF byte for byte with Tectonic 0.17.0. The paper and reviews are internal work, with no external peer review or claim of priority.

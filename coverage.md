@@ -38,7 +38,7 @@ Here is why the bound works.
 
 - **No family for finiteness.** If every finite HP has a target $A$, compare any HP with a finite witness at $r(A)$. The witness transfers $A$. Apply this separately to every required type. An explicit infinite HP then contradicts exact recognition of FHP. The Lean theorem `no_family_for_fhp` quantifies over all sets of types.
 - **A simpler characterization.** HP is the smallest class of closed terms containing FHP that can be defined by requiring all members of a family of types. Every such class contains HP, and Tatsuta's markers realize equality. See `least_iff`.
-- **One marker per common target.** A fixed type $A$ holds for all finite HP exactly when every term of type $p_{\max(1,r(A))}$ has type $A$. This is a semantic implication between typings. It supplies no general algorithm for testing the implication.
+- **One marker per common target.** A fixed type $A$ holds for all finite HP exactly when every term of type $p_{\max(1,r(A))}$ has type $A$. This is a semantic implication between typings. [The unrestricted test below](#unrestricted-coverage) decides this particular implication by deciding commonness.
 - **A smaller positive test.** To establish that a particular family characterizes HP, the earlier criterion required acceptance of all HP and unbounded exposed marker depths. The first requirement can now be replaced by checking each target $A$ against finite permutations of height at most $r(A)+1$. `exact_iff` proves the equivalence. Width is still unrestricted.
 
 ## Two ways a simpler bound can fail
@@ -47,7 +47,7 @@ Here is why the bound works.
 
 Let $X_k$ have $k$ input arrows, each with domain $\Omega$, ending in $q_0$. Every $X_k\to X_k$ has rank two. Yet on a permutation-shaped root with $m$ children it works precisely when $m\le k$. For $m\le k$ the head consumes the $m$ arguments at $\Omega$. If $m>k$, some lambda would have to be typed at the bare tag $q_0$.
 
-Thus any fixed width cutoff for rank two misses some counterexample, even at tree height two. This refutes a bound that uses only rank. It leaves open a bound using the whole target. See `arity_iff` and `next_width`.
+Thus any fixed width cutoff for rank two misses some counterexample, even at tree height two. This refutes a bound that uses only rank. The span bound below uses the whole target. See `arity_iff` and `next_width`.
 
 ### Arrows alone can inspect arbitrary depth
 
@@ -68,7 +68,7 @@ So arbitrary arrow types can detect failures deep in a chain. Here $T_j$ has ran
 
 ## The fragment decision
 
-**The width question is now settled for a fragment.** [Theorem 9](paper.pdf#page=13) bounds width by the maximum number of arrows on a type path. The height bound is one more than this number. [Theorem 10](paper.pdf#page=14) uses these bounds to decide coverage whenever the outer intersections split into markers and types satisfying the polarity condition. Result tags and the universal type are included.
+**The first decision preserves both successes and failures on a fragment.** [Theorem 9](paper.pdf#page=13) bounds width by the maximum number of arrows on a type path. The height bound is one more than this number. [Theorem 10](paper.pdf#page=14) uses these bounds to decide coverage whenever the outer intersections split into markers and types satisfying the polarity condition. Result tags and the universal type are included.
 
 ### Using the checker
 
@@ -132,7 +132,7 @@ Here `two D` means $D\to\Omega\to\Omega$. The results are a counterexample, `yes
 
 - [available](HP/Positive.lean) is a sufficient domain for a total decision. It splits exposed intersections, then admits either polarity condition or success on the stronger property. `decideAvailable` takes this Boolean premise. `decidePositive` takes just the intersection condition.
 - [resolve_failure](HP/Combined.lean) proves the combined solver eventually finds a negative answer at some budget exactly when a closed hereditary counterexample exists. This includes inputs outside `available`.
-- The last example illustrates a limit of the implementation. We can derive it on paper from $G\to G$ by projecting $G$ at each use of the head. The extra tag is immaterial. The executable test has no general rule for discarding such alternatives. Choosing a single projection cannot be a complete rule, as [the mixed example](HP/Mixed.lean) shows.
+- The last example illustrates a limit of the implementation. We can derive it on paper from $G\to G$ by projecting $G$ at each use of the head. The extra tag is immaterial. This earlier executable test has no general rule for discarding such alternatives. Choosing a single projection cannot be a complete rule, as [the mixed example](HP/Mixed.lean) shows.
 
 ### Why several alternatives can be necessary
 
@@ -151,22 +151,48 @@ A fresh free child has neither $p_2$ nor $\Omega\to\Omega$, so arbitrary argumen
 
 [One representative](HP/Shared.lean) preserves every answer for a child at once. Its budget is one more than the maximum span in the requests, or zero for an empty list. It preserves successful and failed judgments. In particular, marker-free declarations and single marker declarations permit arbitrary lists of demands.
 
-For a single declaration `D` and demands `ys`, use [decideGoals](HP/Alternatives.lean) with a proof of `Safe false D`, or `decideAlternatives` with a proof of `(goals D ys).all fits = true`. The Boolean `covers` alone is conclusive on success only in the proved domain. The [width search](HP/Beyond.lean) finds any failure for an arbitrary list at every sufficiently large width.
+For a single declaration `D` and demands `ys`, use [decideGoals](HP/Alternatives.lean) with a proof of `Safe false D`, or `decideAlternatives` with a proof of `(goals D ys).all fits = true`. The older Boolean `Joint.covers` alone is conclusive on success only in the proved domain. The [width search](HP/Beyond.lean) finds any failure for an arbitrary list at every sufficiently large width.
 
 ### Multiple children
 
 A row lists the demands from one [sequence of arrow choices](HP/Routes.lean) on the same head. [Proposition 17](paper.pdf#page=23) proves a decision by splitting the rows in every way. Either the tails of the selected rows cover all remaining children, or the heads of the other rows must cover every possible first child. Each split needs a successful test. At zero columns there must be an empty row.
 
-Under two declarations of $p_2$, let $L=\Omega\to\Omega$. Each column of the rows $(p_2,p_2)$ and $(L,L)$ passes separately. A variable followed by a lambda defeats both rows. Adding the two mixed rows covers every pair. See the [checked examples](checks/Audit.lean). The [general row checker](HP/Oracle.lean) assumes rows of the same length and admissible cells.
+Under two declarations of $p_2$, let $L=\Omega\to\Omega$. Each column of the rows $(p_2,p_2)$ and $(L,L)$ passes separately. A variable followed by a lambda defeats both rows. Adding the two mixed rows covers every pair. See the [checked examples](checks/Audit.lean). The [earlier row checker](HP/Oracle.lean) assumes rows of the same length and admissible cells.
 
 ### Reductions in both directions
 
 [Theorem 18](paper.pdf#page=24) proves that a decision for one declaration and any finite list of alternative demands would decide coverage for every target. At each result arrow, the [algorithm](HP/Reduction.lean) tests the current number of arguments under every permutation and continues with one more binder. A given column always has one declaration. Conversely, the [encoding](HP/Embed.lean) turns any such list into a single common-type question. Only the one-child case can then need a choice of arrow.
 
-Use [Joint.assess](HP/Evidence.lean) for the finite table decision. It returns `none` when a cell fails the syntactic test. `Joint.combined n A` first tries the earlier procedure at width $n$. A Boolean answer is conclusive. A negative answer from the table decision itself supplies no term. Use `Fixed.search` to obtain a witness.
+Use [Joint.assess](HP/Evidence.lean) for the finite table decision. It returns `none` when a cell fails the syntactic test. `Joint.combined n A` first tries the earlier procedure at width $n$. A Boolean answer is conclusive. A negative answer from the table decision itself supplies no term. Use `Deep.counterexample` to obtain a witness without choosing a width.
+
+## Unrestricted coverage
+
+[Theorem 20](paper.pdf#page=25) gives a finite test for **every target**. Let $n=s(A)$ count the arrows on a longest path through $A$. Intersections and atomic types add nothing. If $A$ fails on any closed hereditary permutation, it fails on a closed normal one with at most $n$ children at each node and at most $n$ edges along any branch. The first lambda is separate. [Width is sharp](HP/Sharp.lean) even at rank two.
+
+For alternative pairs $(D,B)$ take the maximum span of $D\to B$, or zero for the empty list. [One small child](HP/Universal.lean) preserves every failure at once. It suffices to transfer successful typings from that child to the original one. The earlier two-way result for the four sign conditions is still useful.
+
+- [Rows](HP/RowTest.lean) have $r$ universal inputs and a terminal tag. With at least one lambda left, the first marker succeeds precisely when there are at most $r$ arguments. A deeper marker needs exactly $r$.
+- [A deeper link](HP/Clash.lean) blocks any such marker on a canonical node. The new binder must head a child with a terminal tag forbidden by the old link.
+- [Resizing](HP/Retune.lean) keeps the two sides of a marker witness related. If a shortened declaration must grow, its paired demand was too large for a bounded head to supply. [Restoration](HP/Compress.lean) uses this to avoid imposing a fixed bound on all intermediate types.
+
+For a common target, the [sufficient marker](HP/Sharp.lean) can use the minimum of the rank and the larger of the span and the largest exposed marker index. Round up to one if necessary. A high marker index under an arrow can now be ignored in this second bound.
+
+### Three essential alternatives
+
+Let $R=p_1\to q_9$, $D=(\Omega\to q_0)\cap R$ and $L=\Omega\to\Omega\to\Omega$. The list $[L,p_j,R]$ covers every child for each $j\ge1$. Removing any one demand breaks coverage.
+
+| Child with expected head $x$ | Only successful demand on this example |
+| --- | --- |
+| $x$ | $R$ |
+| $\lambda y.x(\lambda z.yz)$ | $p_j$ |
+| $\lambda yz.xzy$ | $L$ |
+
+[The Lean example](HP/Trio.lean) proves all three failures and coverage for the full list. For $j>1$ the pair $(D,p_j)$ contains a deep positive marker and negative tags. The [regression checks](checks/Audit.lean) include a single type encoding the $j=2$ example. The earlier table test returns `none`. The unrestricted decision returns `true`.
 
 ### Cost and remaining question
 
+For the three-demand example at $j=2$, the child list has budget three. It takes 1,083 candidate bodies to exhaust the full list of shapes. The equivalent single type has span four. An exhaustive direct run on that target would visit 2,439,742,884,633,287 candidates. [The count](paper.pdf#page=29) follows from the enumeration recurrence and is separate from the Lean correctness proof. The regression test for the encoded example uses `Deep.viaChildren`.
+
 The witness generator materializes finite lists. It tries width one and tags zero and one before the full bound, and skips impossible searches when a known head has no tag. The full list can still exhaust practical time or memory even on small examples. The proofs establish termination in Lean.
 
-The missing step for a general coverage decision is a computable bound on the width needed to find a failure, or another way to certify every positive answer. The previous lower bound concerns successful derivations. It does not settle the width of failures. The results here also leave a separate universal quantifier over members of an arbitrary infinite type family.
+[The new search](HP/Universal.lean) tests the widest first sample directly, before generating witnesses. Finding a cheaper general way to search for successful witnesses remains useful. The decision for a single type also leaves the quantifier over an arbitrary infinite family and the requirement of unbounded exposed marker indices.

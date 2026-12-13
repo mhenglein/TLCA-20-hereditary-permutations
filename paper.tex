@@ -24,7 +24,7 @@
 \newcommand{\Nat}{\mathbb N}
 \newcommand{\To}{\longrightarrow_\beta^*}
 \newcommand{\term}[1]{\texttt{#1}}
-\newcommand{\lean}[3]{\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/e37af115c5b94045b38282e5d448e0010a17a72b/HP/#1.lean\#L#2}{\texttt{#3}}}
+\newcommand{\lean}[3]{\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/d20fdc1149f653bede9cac881a2c0e9f73d65b1b/HP/#1.lean\#L#2}{\texttt{#3}}}
 
 \title{Type characterization of hereditary permutations}
 \author{TLCA Problem 20 project}
@@ -38,12 +38,12 @@ types. We verify both results in Lean~4. The negative proof uses
 self-quotation. We characterize the type families that suffice and show
 that no family of simultaneous requirements in this system selects just
 the finite hereditary permutations. For a fixed normal term we bound
-the intermediate types and decide typing at any target. For a fixed
-target we reduce universal coverage to a question about a single child.
-Given one declaration and a finite list of demands, does each possible
-child satisfy at least one demand? We prove a converse reduction and
-give a terminating algorithm under explicit sign conditions. The
-unrestricted decision problem remains open in this work.
+the intermediate types and decide typing at any target. We then decide
+whether every closed hereditary permutation has a given type. If the
+type has at most $n$ arrows on any path, a failure has a normal witness
+of width and edge depth at most $n$. The width bound is sharp.
+The same construction decides whether finitely many alternative
+typing requirements together cover all possible children.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -70,21 +70,25 @@ Two different decision questions arise. For a fixed beta-normal term
 and target, bounds on every intermediate type give a terminating
 checker (\cref{thm:12}). For a fixed target $A$, write $C(A)$ if
 \emph{every} closed hereditary permutation has type $A$. We decide
-$C(A)$ for all marker-free types, all types with only positive
-intersections and further classes. Exhaustive search detects any
-failure at a finite width (\cref{thm:13}).
+$C(A)$ for every type in this system (\cref{thm:universal}). The
+input here is the type. The non-enumerability result concerns
+recognizing permutations from an input term.
 
-The main obstacle to combining these decisions is that a head variable
-can offer several arrows. A single arrow choice must serve all the
-children, yet the choice may change with the tuple of children.
-\Cref{ex:shape,ex:diagonal} illustrate the two issues. We prove that
-one finite tree can preserve a whole list of typing answers under
-four alternative sign conditions (\cref{thm:16}). We then reduce the
-general problem to alternative demands on one child, and encode any
-such question back into a single type (\cref{thm:17,thm:18,thm:19}).
-The reductions identify precisely which decision would suffice.
-They do not posit a bound on successful typing witnesses from the
-target alone.
+The key is to shorten a failing tree. One successful typing may
+need an arbitrarily large intermediate type even at a fixed target
+(\cref{thm:11}). We work backwards. If a small tree passes the test,
+we transfer its derivation to the original tree. At a marker we
+can change the linked types together. A tag separation argument
+rules out the case where two incompatible changes would be needed.
+
+A head variable can also offer several arrows. One choice must
+serve all siblings, yet the choice can change with the tuple of
+children (\cref{ex:shape,ex:diagonal}). We first give a two-way
+compression under sign conditions (\cref{thm:16}). We then reduce
+general coverage to alternative demands on one child and encode
+each such question back into a single type
+(\cref{thm:17,thm:18,thm:19}). The one-way transfer in
+\cref{sec:universal} decides both questions without a sign condition.
 
 \section{Permutations and the type system}
 
@@ -1238,11 +1242,11 @@ So the term fails. The same argument works for $p_j$ at any $j\ge1$.
 
 \subsubsection{What a successful run means}
 
-Finding a failure settles the question. Passing one width only settles
-that finite set of trees. The verified program can try larger widths,
-but its witness lists can grow extremely quickly. For a single typing the first trial uses witness width one and tags
-$0,1$. If it fails, the full bounds of \Cref{thm:12} apply.
-No uniform last width for a positive coverage answer is established here.
+A failure at any width settles the question. This algorithm checks
+one finite set of trees at a time. For a single typing its first trial
+uses witness width one and tags $0,1$. If it fails, the full bounds of
+\cref{thm:12} apply. The search in \cref{sec:universal} will instead
+use a single bound on both width and depth.
 
 \section{Coverage with unrestricted marker depths}
 
@@ -1379,7 +1383,7 @@ This test decides the stronger property. Success implies $C(X\to Y)$.
 The current list after $l$ transitions consists of
 components available after $l$ applications regardless of their
 arguments. Soundness follows by application and projection, since any
-argument meets each retained domain. For necessity, the wide test on
+argument meets each retained domain. For necessity, the wide test in
 Section~\ref{sec:independent} rules out tags and markers at result
 endpoints, without any restriction on $X$. Now take every argument to
 be a variable free outside the context. It can have only types built
@@ -1394,7 +1398,7 @@ Split outer intersections. For each part, either polarity criterion
 gives a decision, and the arbitrary-argument test can certify additional
 arrows. Otherwise the program can try the search of \Cref{thm:13}.
 For every type, some budget returns a counterexample exactly when
-coverage fails. A passing budget alone gives no positive certificate.
+coverage fails. This program can leave a passing budget unresolved.
 
 \subsection{A choice that depends on one child}\label{sec:shape}
 
@@ -1668,7 +1672,348 @@ coverage. The tag $q_9$ offers no arrow and disappears when the rows
 are constructed.
 \end{example}
 
-\section{Scope and remaining question}\label{sec:refs}
+\section{A decision for every target}\label{sec:universal}
+
+The bound on a \emph{failing tree} can depend on the target alone,
+even when a successful typing needs witnesses of unbounded span.
+The distinction resolves the problem left by \cref{thm:11}.
+Count depth in edges from the root of the body, after the first
+abstraction. Thus a single variable has depth zero.
+A canonical body is built from the displayed node form in
+\cref{sec:tree}, with the prescribed variable at each head and
+a permutation of its binders for the children. A leaf is the
+expected variable. It also counts as a node of arity zero whenever
+there is unused depth.
+
+\begin{theorem}[Unrestricted coverage]\label{thm:universal}
+For every type $A$, put $n=s(A)$. Then $C(A)$ holds if and only if
+$\vdash\lambda x.u:A$ for every canonical permutation body $u$ with
+expected head $x$, width at most $n$ and depth at most $n$.
+On failure one can compute such a counterexample.
+No smaller uniform width bound as a function of span is possible.
+
+For every finite list $R$ of child requirements, $J(R)$ is decidable.
+A child failing the whole list, if one exists, can be chosen with
+width and depth at most
+\[
+                 \max\bigl(\{0\}\cup\{s(D\to B)\mid(D,B)\in R\}\bigr).
+\]
+There is no restriction on signs, tags or marker indices.
+\end{theorem}
+
+The proof uses one implication. We construct a small body $v$ from
+$u$ so that every relevant success on $v$ transfers to $u$.
+A failure on $u$ then persists on $v$, simultaneously for every
+alternative. We can let a successful derivation change its marker
+witnesses as we restore the original tree. The difficulty is that
+the two ends of a witness must change together.
+
+\subsection{What a marker can see}\label{sec:collision}
+
+Write $[D_1,\ldots,D_r]q_k$ for an arrow chain ending in $q_k$.
+Recall $R_{k,r}=[\Omega,\ldots,\Omega]q_k$ with $r$ domains.
+Consider a node at which some lambdas may already have been peeled.
+There are now $l+1$ lambdas left, followed by the old head $z$ with
+all $a$ arguments. Write $b$ for this term, and $X$ for the
+declaration of $z$ outside these remaining lambdas.
+
+\begin{lemma}[Row and tag tests]\label{lem:collision}
+For any $j\ge1$ the following hold.
+\begin{enumerate}
+\item If $X=R_{k,r}$ then
+\[
+                 \Gamma\vdash b:p_j
+                 \quad\Longleftrightarrow\quad
+                 a\le r\ \text{ and }\ (j=1\ \text{or}\ a=r).
+\]
+\item If $X\sim_d Y$ for some $d\ge2$, then $\Gamma\nvdash b:p_j$
+provided that the arguments are canonical permutation bodies and
+one expects the variable bound by the marker as its head. This is
+the outermost binder of the remaining $l+1$ lambdas.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For the row, invert the marker and then the $l$ abstractions against
+its tagged result chain. A neutral term headed by the row must
+consume $a$ top domains. Its only possible tagged result component
+is $R_{k,r-a}$, with $a\le r$. This follows by induction on the
+applications, tracing a component through intersection rules.
+For $j>1$ every domain of the result chain of the witness is itself
+a tagged chain. None is $\Omega$, so the residual row must have
+length zero. Conversely, at level one use the pair of equal rows
+of length $l+r-a$ with tag $k$. At higher levels with $a=r$ use
+a chain of $l$ distinct fresh tags ending in $q_k$, paired with
+itself in identity order. Each bare tag is related to itself at
+every positive level. In either case the arguments all type at
+$\Omega$.
+
+For the second assertion, let $q_k$ end $X$. Any tagged result
+component of the neutral spine ends in $q_k$. Tracing that component
+back through applications also identifies the domain required of
+each argument. Since $d\ge2$, each such domain ends in a tag distinct
+from $q_k$, by separation in the old link. Inverting the proposed
+marker gives a new link $U\sim_j V$. The result $V$ must end in
+$q_k$, hence so must $U$. The child headed by the new binder of
+type $U$ must supply one of the old domains. Peel its lambdas at
+that domain and trace its neutral spine back to $U$. Its terminal
+tag would have to be $q_k$, a contradiction.
+\end{proof}
+
+\subsection{Changing the two ends of a link}\label{sec:resize}
+
+At a node with local budget $b$, ordinary types have span strictly
+below $b$. Link types may exceed this bound. At zero return the
+expected variable. Otherwise expose the node. Use cutoff $c=b$ at
+the root and $c=b+1$ elsewhere. If the arity $a$ is at least $c$,
+replace the node by $W_c(z)$ from \cref{sec:compress}. Otherwise
+keep the node and its permutation and recurse at budget $b-1$.
+Thus a child of the root with positive budget has cutoff
+$(b-1)+1=b$, the same as its parent.
+
+At each cut record the excess $a-c$. At a retained node record
+the children's instructions twice, in argument order and in binder
+order. These are two orderings of the same children. Each binder
+has just one corresponding argument. Write $g$ for such a record
+and $e(g)$ for its excess, zero at a retained node. Missing entries
+have zero excess and no further instructions.
+
+Consider one application of the marker rule during restoration.
+Its left witness type is a declaration for the child of the newly
+bound variable. Its right type is a demand at the current node.
+They therefore occur at adjacent budgets. More generally give a
+link $U\sim_d V$ a declaration budget $h$ and a demand budget $k$
+with $|h-k|\le1$, and a record for each side. Change the pair by
+the following recursion.
+\begin{enumerate}
+\item At level zero leave both copies of $\Omega$ fixed.
+\item At level one the pair consists of two copies of $R_{i,r}$.
+Using only the declaration record $g$, set both lengths to
+\[
+ r'=\begin{cases}
+ r+e(g)&\text{if }r\ge h+1,\\
+ r&\text{if }r<h+1.
+ \end{cases}
+\]
+\item At higher levels keep the terminal tag and transport the
+permutation to the changed pairs.
+The domains on the declaration side are demands on arguments.
+The domains on the demand side declare binders. Match their
+records using the link permutation and recurse on each child pair
+with budgets $(k-1)^+,(h-1)^+$, in that order, where
+$x^+=\max(0,x)$. Use argument order on the first side of the old
+link and binder order on the second.
+\end{enumerate}
+
+\begin{lemma}[Paired change]\label{lem:resize}
+The changed pair is related at the same level. Each end preserves
+its list of tags. An end whose original span is strictly below
+its own budget is unchanged.
+\end{lemma}
+\begin{proof}
+The decremented budgets still differ by at most one. At level one
+a change requires $r\ge h+1\ge k$, so neither end was small.
+At higher levels a chain of span below its budget has all domains
+of span below the decremented budget. Apply induction to the
+domains. The tag lists do not change, so all separation conditions
+persist. To implement the permutation, attach the argument records
+to the old pairs, reorder into binder order, change each pair once
+and reorder back. Lifting the permutation through the projection
+that forgets the attachments preserves multiplicities.
+\end{proof}
+
+The extra slot now has a precise purpose. At a declaration cut
+of width $h+1$, a successful row test can require equality of the
+row length and this width. Adding the excess preserves equality.
+At the paired demand the same row could only be used against an
+ordinary head of span below $k\le h+1$. In fact, if a demand
+$R_{i,r}$ succeeds with $l$ lambdas left and $a\ge l$ arguments,
+the neutral head calculation of \cref{sec:width} gives
+$r+a\le s(X)+l$. Thus $r<k$ and this demand could never require
+the changed row. This is why the two uses do not conflict.
+
+\subsection{Transferring a successful typing}\label{sec:restore}
+
+\begin{lemma}[Restoration]\label{lem:restore}
+Suppose $u$ passes the depth test $P_b(i,u)$ of \cref{sec:depth}.
+Construct $v$ as above, allowing the extra slot even at the first
+node. A typing of $v$ transfers to $u$ in either of the following
+situations, with the expected head still at index $i$.
+\begin{enumerate}
+\item The head declaration is fixed with span below $b$. The demand
+is fixed with span below $b$ or is the demand end of a changed link.
+\item The demand is fixed with span below $b$. The head declaration
+is the declaration end of a changed link.
+\end{enumerate}
+Here a link end has budget $b$ and uses the record of this node.
+The typing of $v$ uses its original type, and that of $u$ uses
+its changed type. Other entries in the two outer contexts may differ.
+\end{lemma}
+
+\begin{proof}
+Induct on $b$. At zero each case asks for an impossible strict
+span bound. At positive budget head reduction exposes the given
+shape. We may return from this shape to $u$ by subject expansion.
+A level-zero link has fixed type $\Omega$, so it suffices to treat
+positive levels. A successful row demand against a fixed head is
+small by the preceding calculation.
+
+\emph{A cut.}
+First suppose the head is fixed. A tagged chain demand is
+impossible, since finishing with a tag would force the head to
+supply at least $b+1$ arrows. For a small demand peel arrows and split
+intersections. There are too many lambdas to reach the neutral head.
+A tag fails and a marker would again require the head to supply
+$b+1$ arrows. Thus every result path ends at $\Omega$, which suffices
+for the original, longer block.
+
+Now suppose the head comes from a link. The demand is small, so again
+only the cases at a remaining lambda matter. The only new case is a
+marker. A head link of level at least two rules it out by
+\cref{lem:collision}, since the cut body has one variable child per
+binder. For a row head of length $r$, success gives $b+1\le r$
+and requires equality for a deeper marker. Both the number of arguments
+and $r$ increase by the excess. The first assertion of
+\cref{lem:collision} gives the required typing even with arbitrary
+restored arguments.
+
+\emph{A retained node.}
+Keep the old head at its shifted position as lambdas are peeled.
+Track each declaration for a peeled binder together with its new
+value and the record of its child. A fixed arrow demand supplies
+a fixed domain of span below $b-1$. A changed tagged chain supplies
+the next declaration end at budget $b-1$, in binder order.
+An intersection demand is fixed and can be treated one component at
+a time. A tag fails at a lambda and $\Omega$ always succeeds.
+
+If a marker is demanded at a lambda with a link head, use
+\cref{lem:collision} as at a cut. The number of arguments is now
+unchanged. If the old head is fixed, invert this marker and apply
+\cref{lem:resize} to its witness. Use budget $b-1$ for the newly
+bound variable, with the record of its child. Use $b$ for the
+body demand, with the remaining binder records in order.
+The new demand is either an unchanged small row or a tagged chain
+whose domains give the corresponding changed declarations. Thus
+peeling can continue. The changed witness permits reconstruction of
+the marker introduction afterwards.
+
+\emph{The neutral spine.}
+Use a secondary induction on the length of the spine. Follow one
+result component from the old declaration through the applications.
+A fixed declaration yields fixed
+argument demands of span below $b-1$. A changed declaration supplies
+demand ends at budget $b-1$, in argument order. For an unchanged row
+these domains are $\Omega$, which may be viewed as level-zero ends.
+There are two possibilities for each child. A fixed old head gives a
+small argument demand and the child's declaration may come from a
+link. A link head gives a fixed small declaration for the child and
+its demand may come from a link. In each case the induction hypothesis
+transfers the child typing. The permutation ensures that the binder
+record used above is exactly the argument record for this child.
+
+For precision, a component here is a member of the list obtained by
+splitting all outer intersections and deleting $\Omega$. Trace its
+derivation through introductions and projections. At a variable it
+comes from the declaration. At an application it comes from the
+codomain of an arrow component whose domain types the argument.
+These steps give the corresponding result component after restoration.
+For a small final demand each required component has span below $b$
+and is unchanged by \cref{lem:resize}, also for a suffix of a chain
+since its domains have the same decreased budget. Reassemble the
+intersection. For a demand end that is a tagged chain, the old head
+is fixed. Its result component is small, so the matching demand
+is unchanged too. This proves the transfer.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:universal}]
+At the first node both types are small. Thus a cut at $b$ already
+works by the fixed-head argument. At a retained node apply
+\cref{lem:restore} to the children at budget $b-1$. This proves
+simultaneously for every $D,B$ of span below $b$ that
+\[
+                  x:D\vdash v:B\quad\Longrightarrow\quad x:D\vdash u:B .
+\]
+At $b=0$ the variable works vacuously. Each edge spends one unit
+of budget, and below the first node even the enlarged cutoff is
+at most the initial budget. Thus width and depth are at most $b$.
+Apply the implication at the list bound to prove the assertion
+about $J(R)$. This also supplies the algorithm required by
+\cref{thm:18}.
+
+For a direct decision of $C(A)$ expose the first lambda and take
+$b=s(A)$. Split outer intersections. For an arrow use the simultaneous
+implication on its domain and codomain. Exposed markers hold on every
+hereditary permutation, a tag cannot type a lambda, and $\Omega$
+always holds. Thus if a target fails anywhere, it fails on a generated
+closed normal permutation. Conversely every generated term is such
+a permutation. Enumerate the stated cuts and all smaller arities,
+permutations and tuples of children. Apply \cref{thm:12} to each.
+At the first cut the test for an arrow reduces to checking that
+every result path of the codomain ends at $\Omega$, as in the
+fixed-head argument. No link search is needed for this test.
+
+Finally, $X_k\to X_k$ from \cref{sec:examples} has span $k+1$ and
+rank two. All canonical bodies of width at most $k$ pass at every
+depth, whereas $W_{k+1}$ fails. This proves sharpness.
+\end{proof}
+
+\begin{corollary}[A smaller sufficient marker]\label{cor:depth}
+Let $e(A)$ be the largest exposed marker index, zero if there is
+none. Put
+\[
+                d=\min\{\rk(A),\max\{s(A),e(A)\}\}.
+\]
+Then $C(A)$ holds precisely when every term with type
+$p_{\max(1,d)}$ in the empty context also has type $A$ there.
+\end{corollary}
+\begin{proof}
+If $d=\rk(A)$, apply \cref{sec:closure}. Otherwise
+$d=\max\{s(A),e(A)\}$. By \cref{thm:2} the given marker implies
+$T_{\max(1,d)}$, which truncates to $T_d$ even at $d=0$.
+This gives $P_{s(A)}$ on the body and all exposed marker judgments
+on the original term, as required by the proof above. Conversely
+every hereditary permutation has the stated marker.
+\end{proof}
+
+\begin{example}[Three indispensable alternatives]\label{ex:trio}
+Let $j\ge1$ and set
+\[
+  R=p_1\to q_9,\qquad D=(\Omega\to q_0)\cap R,\qquad
+  L=\Omega\to\Omega\to\Omega .
+\]
+Then $J_D([L,p_j,R])$ holds. The variable has $R$. At arity one,
+type $\lambda y.x\,u$ at $p_j$ using $q_0\sim_j q_0$ and the first
+component of $D$. At arity at least two use $L$. For $j>1$ the pair
+$(D,p_j)$ fails all four conditions of \cref{def:fit}.
+
+Each alternative is necessary. Only $R$ accepts the variable.
+Only $L$ accepts $W_2(x)$, by the fixed-head test. Finally
+$\lambda y.x\,(\lambda z.y\,z)$ cannot have $L$, since neither
+head arrow returns an arrow. To have $R$ it would need
+$y:p_1\vdash\lambda z.y\,z:p_1$. The head $y:p_1$ cannot supply
+the required arrow. Thus only $p_j$ accepts this child.
+\end{example}
+
+\subsubsection{Why keep two algorithms?}
+
+The search of \cref{thm:universal} is finite but grows quickly.
+Let $a_b$ count its candidate bodies below the first node and $v_b$
+count those at the first node. Each arity $m$ contributes $m!$ orders
+and an independent choice per child. Including the one cut gives
+\[
+ a_0=v_0=1,\qquad
+ a_{b+1}=1+\sum_{m=0}^{b+1}m!\,a_b^m,\qquad
+ v_{b+1}=1+\sum_{m=0}^{b}m!\,a_b^m .
+\]
+These are counts for this construction, separate from the formal
+correctness proof. In \cref{ex:trio} take $j=2$ and $S=[L,p_2,R]$.
+The child question has budget three and $v_3=1\,083$. But the
+equivalent type $E(D,S)$ has span four, with
+$v_4=2\,439\,742\,884\,633\,287$ candidates in a direct search.
+The reduction of \cref{thm:18} decides the encoded example in the
+executable checks without enumerating that set.
+
+\section{Scope and further questions}\label{sec:refs}
 
 \subsection{Attribution and related work}
 
@@ -1686,31 +2031,29 @@ This lies outside \cref{thm:5}. The coinductive definition in
 Altenkirch's Agda formalization \cite{altenkirch} concerns isomorphisms
 of simple types and uses typed normal forms.
 
-The results from \cref{thm:6} through \cref{thm:19} and the algorithms
+The results from \cref{thm:6} through \cref{cor:depth},
+\cref{ex:trio} and the algorithms
 are additional deductions in this project. A bounded literature
 and code search found no exact prior Lean implementation. This does
 not establish priority. Codex developed the proofs and exposition.
 Separate internal mathematical and Lean reviews examined the definitions
 and new arguments. The work has not undergone external peer review.
 
-\subsection{An unresolved class of child questions}
+\subsection{Limits and further questions}
 
-By \cref{thm:18} the unrestricted problem reduces to $J_D(S)$.
-The cell test of \cref{def:fit} leaves pairs for which both sides
-have positive markers, some positive marker is deeper than $p_1$,
-and a negative tag occurs. For example, take
-$D=\Omega\to p_1\to q_1$ and $A=p_2$ as in \cref{thm:11}.
-This particular singleton fails on the variable. Its interest lies
-in the unbounded successful witnesses that can occur when it is one
-among several alternatives. The failure of a sign condition alone
-gives no verdict about the union.
+For $D=\Omega\to p_1\to q_1$ the singleton demand $p_2$ fails
+on the variable. In \cref{thm:11} the same pair has successful
+derivations with arbitrarily large witnesses. The present bound
+limits the size of a failing tree. The search for intermediate
+types in a successful derivation still uses the tree itself.
+The number of trees, permutations and link witnesses can be large.
+Can one avoid listing all witnesses by solving constraints on the
+tags and permutations? We give no tight running-time bound.
 
-A computable bound on the width of the least counterexample to
-$J_D(S)$ would suffice by \cref{sec:joint}. The bound in \cref{thm:12}
-depends on the term as well as the target. The lower bound in
-\cref{thm:11} concerns successful derivations and leaves the width of
-failures open. A decision for individual types would still leave a
-separate quantifier over the members of an arbitrary infinite family.
+\Cref{thm:6} now has a decision for the commonness of each member.
+There is still a universal quantifier over the members of an
+arbitrary infinite family and an unboundedness condition on its
+exposed indices.
 
 \appendix
 \section{Formal verification and reproducibility}\label{sec:check}
@@ -1737,23 +2080,23 @@ core axioms. Finally, it replays the modules and runs Lean's bundled
 \toprule
 Check & Verified scope\\
 \midrule
-Project modules, including the root & 73\\
-Declarations, including generated ones & 3,196\\
-Exact named axiom checks & 288\\
+Project modules, including the root & 85\\
+Declarations, including generated ones & 3,553\\
+Exact named axiom checks & 358\\
 Admissions and project-defined axioms & 0\\
 \bottomrule
 \end{tabular*}
 \end{center}
 
 Tatsuta's two results, uniform finite approximation, the
-impossibility result for $\FHP$, the coverage decision and the results from
-\cref{thm:11} through \cref{thm:19}
+impossibility result for $\FHP$, the coverage decisions and the results from
+\cref{thm:11} through \cref{cor:depth}, including \cref{ex:trio},
 use at most \term{propext} and \term{Quot.sound}. Five named results also use
 \term{Classical.choice} for the unrestricted family criteria.
 See the
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/e37af115c5b94045b38282e5d448e0010a17a72b/checks/axioms.txt}{axiom list}
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/d20fdc1149f653bede9cac881a2c0e9f73d65b1b/checks/axioms.txt}{axiom list}
 and the
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/e37af115c5b94045b38282e5d448e0010a17a72b/evidence/verification.json}{replay receipt}.
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/d20fdc1149f653bede9cac881a2c0e9f73d65b1b/evidence/verification.json}{replay receipt}.
 
 \subsection{Scope of the verification}
 
@@ -1768,28 +2111,24 @@ allows erased free variables.
 
 \subsection{Using the decision procedures}
 
-The executable test \term{Joint.assess} returns a Boolean answer
-wrapped in \term{some} when the tables pass the finite admissibility
-check. It returns \term{none} otherwise. The entry point
-\term{Joint.combined} first tries \term{Uniform.resolve} with the
-given width budget, then \term{Joint.assess} if necessary. All its
-conclusive answers are correct. It gives a verdict throughout the union of the two
-verified domains. For arbitrary targets every counterexample eventually
-leads to a negative answer at some budget. To obtain a term witness,
-use the search in \cref{sec:refute}. The matrix procedure itself
-returns a truth value.
+Use \term{Deep.counterexample} for a single target. It returns
+\term{none} for coverage and a closed normal counterexample otherwise.
+For a list of requests use \term{Deep.covers} for a Boolean result
+or \term{Deep.miss} to obtain a failing child. The alternative
+\term{Deep.viaChildren} uses the reduction through the sibling tables
+with this unrestricted decision. It produces a Boolean result.
+The audit checks an example where the earlier table test stops at
+the admissibility check (\cref{ex:trio}).
 
-In Lean, \term{span} is $s$ and \term{fits} tests \cref{def:fit}.
-The construction guarantees equal row lengths. The check requires every cell
-to pass the chosen predicate. The reduction needs the column procedure
-to be exact on all lists passing that predicate. In particular, the raw finite search on
-a list of requests certifies success only with the hypothesis of
-\cref{thm:16}. For every list, any child it returns is a valid
-counterexample. The theorem for the general reduction takes as input
-an arbitrary Boolean function together with a proof of its specification.
-It does not supply that function for all declarations. The tests may
-enumerate large sets of trees, witnesses, permutations and row
-partitions. Termination gives no practical complexity bound.
+The earlier, sometimes smaller searches retain their stated domains.
+In particular \term{Joint.covers} requires the sign conditions of
+\cref{thm:16} for its positive guarantee. The test \term{Joint.assess}
+returns \term{none} when the tables fail that check.
+\term{Joint.combined} first tries \term{Uniform.resolve} at a supplied
+width and then \term{Joint.assess} if necessary. The separate command
+\term{lake env lean checks/Samples.lean} compares both unrestricted
+decisions with the older algorithm on 1,296 targets it settles.
+These comparisons do not enter the proofs.
 
 \subsection{Guide to the formal declarations}\label{sec:map}
 
@@ -1955,6 +2294,39 @@ to $C$ follows from \cref{sec:closure}.
 \lean{Evidence}{11}{assess\_ok},
 \lean{Evidence}{56}{combined\_iff},
 \lean{Evidence}{69}{finds\_failure}.
+\item[\ref{sec:universal}] \lean{Basis}{8}{Basis},
+\lean{Basis}{40}{scan\_ok},
+\lean{Basis}{24}{Basis.bound},
+\lean{Universal}{196}{width\_iff},
+\lean{Universal}{173}{counterexample\_iff},
+\lean{Universal}{185}{counterexample\_some},
+\lean{Universal}{208}{decideCoverage}.
+\item[\ref{sec:collision}] \lean{RowTest}{209}{row\_marker},
+\lean{Clash}{106}{clash}.
+\item[\ref{sec:resize}] \lean{Tune}{53}{Tune},
+\lean{Tune}{61}{Tune.fixed},
+\lean{Tune}{74}{Tune.tags},
+\lean{Retune}{72}{retune},
+\lean{Children}{44}{chooseChildren}.
+\item[\ref{sec:restore}] \lean{Transport}{99}{demand},
+\lean{Transport}{143}{Spine.finish},
+\lean{Walk}{14}{walk},
+\lean{Compress}{12}{restore\_markers},
+\lean{Compress}{92}{compress},
+\lean{Universal}{9}{root},
+\lean{Universal}{102}{one\_child},
+\lean{Universal}{74}{miss\_iff},
+\lean{Universal}{85}{miss\_some},
+\lean{Universal}{109}{viaChildren\_iff},
+\lean{Universal}{115}{prefix\_repr},
+\lean{Universal}{134}{representative},
+\lean{Sharp}{35}{smaller\_marker},
+\lean{Sharp}{54}{sharp},
+\lean{Trio}{17}{three},
+\lean{Trio}{40}{need\_R},
+\lean{Trio}{48}{need\_W},
+\lean{Trio}{64}{need\_marker},
+\lean{Trio}{81}{encoded}.
 \end{description}
 \endgroup
 
