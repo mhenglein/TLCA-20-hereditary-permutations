@@ -1,11 +1,12 @@
 {
   "axioms": "checks/axioms.txt",
-  "exact_axiom_sets": 85,
+  "exact_axiom_sets": 115,
   "external_packages": [],
   "fresh_copy": true,
   "fresh_kernel_including_imports": "HP",
   "kernel_replay": [
     "HP",
+    "HP.ArrowDepth",
     "HP.Build",
     "HP.Characterization",
     "HP.Colors",
@@ -14,6 +15,7 @@
     "HP.Examples",
     "HP.Expansion",
     "HP.Families",
+    "HP.FiniteCoverage",
     "HP.Full",
     "HP.Head",
     "HP.Limits",
@@ -40,6 +42,7 @@
   "lean": "leanprover/lean4:v4.33.1",
   "module_declarations": {
     "HP": 0,
+    "HP.ArrowDepth": 20,
     "HP.Build": 15,
     "HP.Characterization": 22,
     "HP.Colors": 49,
@@ -48,6 +51,7 @@
     "HP.Examples": 43,
     "HP.Expansion": 25,
     "HP.Families": 26,
+    "HP.FiniteCoverage": 110,
     "HP.Full": 14,
     "HP.Head": 26,
     "HP.Limits": 37,
@@ -74,7 +78,8 @@
   "result": "PASS",
   "revision": "819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
   "sha256": {
-    "HP.lean": "4064e030c1724ffb0dd516fd74ad2c519bcc58e9064aa7e717987ef296d7a076",
+    "HP.lean": "c762c189adb822c8f0caa1b367978af130ef1c56cc4db2f003f43c64ca6708e3",
+    "HP/ArrowDepth.lean": "0dfaaf72e58e27df4f094f99d521a09999c916b1bd12caa2106e324a48acb7bc",
     "HP/Build.lean": "d756b51d74b8b3f0edb7edb4aa0febab1006bd69b5dc75a12a184cc3a48ae819",
     "HP/Characterization.lean": "67ae2c122e001651e5af72d87470cfd0b081aa6bcf283e7d42f6e74c4b102b9b",
     "HP/Colors.lean": "640e6e72b8d1d0b4d6b4a72e8308dc31011674edf3e8fb81440812707fe755b2",
@@ -83,6 +88,7 @@
     "HP/Examples.lean": "f0c628c4a20e4de960a40e1b5ec0fb7f630ec09903b3356a4271b95f296e9a50",
     "HP/Expansion.lean": "34d6a2c89e62f369194e9a14c4e5bc16d7b2928f6885edbc9a211a3dedadc37d",
     "HP/Families.lean": "a5946fbf147274543822ce184f6a12e9aa17587c3a746cba0595c317b79f1e4b",
+    "HP/FiniteCoverage.lean": "2b5a45aff22a2f1f19548e756459f32203f5abd1e96c09f81a8f1d318399ae4e",
     "HP/Full.lean": "3ac2e1cbdbb690d907d02ccc1ff3a7088ded69713de0fe322be62439971624ea",
     "HP/Head.lean": "b63aaf05c05afa07cf94e374dd08323ea13a19f5a2bdd0487f16ebdd211302a0",
     "HP/Limits.lean": "c74584726c8a18ff1b4d2b513badf1af7606d5d07326e4b09fe28a5e1d55f5ad",
@@ -105,12 +111,12 @@
     "HP/WeakNormalization.lean": "7ad118c3298835ec715adf18d96f45946d4abd1984188292593b0f234c1f7a95",
     "HP/Width.lean": "f006629e8957a0691c2c1bf1fd264cb15bdc57cd80dd2ba11ef747bcea58d70d",
     "HP/Worked.lean": "2baeaa9530a7a1c0ba0b5f01deb5fb01d0c6a7d1d43186e4cb35fd50e06aa91f",
-    "checks/Audit.lean": "18c26178f4684feb2da1f281b2362d9b557dd650e17e7989e33b42081d127dda",
-    "checks/axioms.txt": "2820622282679bcc1c298421e94ee299f575d4b5c90f3c7ea6a1384f7e4a8c43",
+    "checks/Audit.lean": "e201ec69a182a218bd7f4a1890c031ed879fa948b59f19077caa5aff4aedb708",
+    "checks/axioms.txt": "36fd7c31de20de53c60154cce22ab0038b11846f8d9914b7e3cd7db70b95dc9d",
     "lake-manifest.json": "5079816c5f4de43e87436106f5a8104e77d61aa269f037875e1bda65690268dd",
     "lakefile.toml": "836dcd40b8fdc882de38bfbb618707b7619ad10dfb94b451cde7148d8a4d3d10",
     "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
     "scripts/check.py": "73fe4982f75bfbf624b294e568e89c611f0a94219fda16d1a9ab53bb87d7f7e8"
   },
-  "total_declarations": 1429
+  "total_declarations": 1559
 }

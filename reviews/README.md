@@ -35,3 +35,11 @@ Both reviewers separately checked the [extension](../families.md). The mathemati
 The Lean reviewer checked [the weight bound](../HP/Width.lean), [transfer under marker introductions](../HP/Limits.lean) and [both implications for families](../HP/Families.lean). In particular, even a marker rule inside a typing cannot introduce an uncontrolled new binder on the unary chain. Its related types have the same weight and the old head bounds the result.
 
 Neither reviewer found an outstanding defect in these statements. Both stressed the need for the coverage hypothesis. Unbounded exposed markers alone do not make every target valid on all hereditary permutations. The theorem concerns the empty context, all targets taken together and Tatsuta's exact rules. It makes no assertion about other calculi or about deciding coverage.
+
+## Finite approximation and examples
+
+The mathematical reviewer and the Lean reviewer independently checked the finite representative theorem, transfer to all common types, and the distinction between two examples. A loop without a first lambda fails the relevant arrow tests. A term producing endless lambdas without a head variable passes all the common arrows. The review ruled out using only exposed marker indices to bound every observation a type can make.
+
+The uniform rank argument controls all judgments up to the chosen rank, including failures. The proof neither bounds the number of children nor establishes a minimal depth for each type. The necessity theorem for recognizing only the finite permutations quantifies over arbitrary sets of targets. Some intermediate lemmas allow open inputs, but their finite representatives are always closed. The comparison of the two classes uses the original closed-input convention.
+
+See [the full argument](../coverage.md), [finite representatives](../HP/FiniteCoverage.lean) and [the arrow examples](../HP/ArrowDepth.lean).

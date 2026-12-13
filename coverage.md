@@ -1,0 +1,73 @@
+# How much of a hereditary permutation can a type see?
+
+**A type shared by every closed finite hereditary permutation is also shared by every closed hereditary permutation.** Consequently, no set of types can recognize just the finite ones by requiring all its members. The family can even be noncomputable.
+
+This extension uses the empty context and the exact rules of [Tatsuta, Definition 5.1](https://www.nii.ac.jp/TechReports/public_html/07-010E.pdf), with no extra subtyping. It is separate from the original solution to [TLCA 20](https://tlca.di.unito.it/opltlca/opltlcasu27.html). No priority claim is made.
+
+## The main result
+
+All the input terms are finite syntax. The distinction concerns the Böhm tree, the possibly infinite tree obtained by exposing successive heads under lambdas. Let HP denote hereditary permutations and FHP the ones with finite trees.
+
+Give each type a natural number measuring how deeply it can inspect a permutation.
+
+$$
+r(\Omega)=0,\quad r(q_k)=1,\quad r(p_n)=n+1.
+$$
+
+$$
+r(A\cap B)=\max(r(A),r(B)),\quad
+r(A\to B)=\max(r(A)+1,r(B)).
+$$
+
+Here $n$ starts at one. Lean writes the mathematical marker $p_{d+1}$ as `Ty.p d`, so its rank is $d+2$.
+
+**Finite approximation.** If a term passes the depth $d$ test, one closed FHP of height at most $d+1$ matches all its judgments at rank at most $d$. This means both success and failure agree for every one of those types. At depth zero the premise only asks that a first lambda be exposed.
+
+Here is why the bound works.
+
+1. In a variable applied to arguments, suppose the declared head type has rank at most $d+1$. Each required argument type has rank at most $d$. An arrow pays one rank for its input. Taking an intersection or projecting from one preserves the bound. A universal typing can discard the argument.
+2. Inverting a lambda typed by an arrow of rank at most $d+1$ gives a binder of rank at most $d$. A marker rule might introduce large types. But both sides of a related pair at depth $j$ have rank at most $j$ by induction on that relation. Thus inverting a marker gives the same required rank bound. Arbitrarily many consecutive lambdas are allowed.
+3. Cut at depth $d$. At the frontier insert the variable that the parent expects. Its rank-zero tests are all trivial because only $\Omega$ and its intersections have rank zero. At each preceding node retain the head, all binders and the actual permutation. Use the two bounds above to replace each child while preserving the required typings in both directions. The proof also checks scope and the height bound.
+4. Subject reduction and expansion transfer the result from the exposed forms back to the original term.
+
+**Converse.** Suppose a term can be matched by some FHP at every rank. For each $n$ choose rank $n+1$ and look at $p_n$. The finite witness has that type. The original term must therefore have it too. Tatsuta’s characterization gives HP.
+
+[FiniteCoverage.lean](HP/FiniteCoverage.lean) proves these statements in `finite_representative` and `approximation_iff`. The finite witness can depend on $d$. It need not depend on the individual type of that rank. The Lean approximation theorem also allows an open input whose free variables disappear under reduction. The witnesses are always closed. The claim about distinguishing HP from FHP uses the original closed domain.
+
+## What changes
+
+- **No family for finiteness.** If every finite HP has a target $A$, compare any HP with a finite witness at $r(A)$. The witness transfers $A$. Apply this separately to every required type. An explicit infinite HP then contradicts exact recognition of FHP. The Lean theorem `no_family_for_fhp` quantifies over all sets of types.
+- **A simpler characterization.** HP is the smallest class of closed terms containing FHP that can be defined by requiring all members of a family of types. Every such class contains HP, and Tatsuta's markers realize equality. See `least_iff`.
+- **One marker per common target.** A fixed type $A$ holds for all finite HP exactly when every term of type $p_{\max(1,r(A))}$ has type $A$. This is a semantic implication between typings. It supplies no general algorithm for testing the implication.
+- **A smaller positive test.** To establish that a particular family characterizes HP, the earlier criterion required acceptance of all HP and unbounded exposed marker depths. The first requirement can now be replaced by checking each target $A$ against finite permutations of height at most $r(A)+1$. `exact_iff` proves the equivalence. Width is still unrestricted.
+
+## Two ways a simpler bound can fail
+
+### Low rank can count many children
+
+Let $X_k$ have $k$ input arrows, each with domain $\Omega$, ending in $q_0$. Every $X_k\to X_k$ has rank two. Yet on a permutation-shaped root with $m$ children it works precisely when $m\le k$. For $m\le k$ the head consumes the $m$ arguments at $\Omega$. If $m>k$, some lambda would have to be typed at the bare tag $q_0$.
+
+Thus any fixed width cutoff for rank two misses some counterexample, even at tree height two. This refutes a bound that uses only rank. It leaves open a bound using the whole target. See `arity_iff` and `next_width`.
+
+### Arrows alone can inspect arbitrary depth
+
+Define $B_0=\Omega$ and $B_{j+1}=B_j\to\Omega\to\Omega$. Take $T_j=B_j\to B_j$. No marker or result tag occurs in these targets.
+
+Every HP has every $T_j$. Indeed, a correct node with no children uses its head variable directly. Two or more binders allow the universal rule after two lambda introductions. With exactly one binder, the head application requires the child at $B_{j-1}$, so one level of the check passes to the child.
+
+Start with $n$ correct unary nodes. Compare two closed terminal terms.
+
+| Terminal | What happens after the prefix | Which $T_j$ hold |
+|---|---|---|
+| $(\lambda u.uu)(\lambda u.uu)$ | Loops without exposing a lambda | Exactly $j\le n$ |
+| $V V$ where $V=\lambda r x.r r$ | Exposes more lambdas forever without reaching a variable head | All $j$ |
+
+Both terms fail to be HP after the prefix. The first is detected because the next arrow requires a lambda or a variable spine. The second is the earlier `bad n` counterexample accepted by every arrow that is common to FHP. [ArrowDepth.lean](HP/ArrowDepth.lean) proves the distinction in `loop_iff` and `all_arrows_miss`.
+
+So arbitrary arrow types can detect failures deep in a chain. Here $T_j$ has rank $j+1$, while depth $j$ suffices. The general rank bound need not be minimal. They still cannot replace the exposed marker tests needed for a full characterization.
+
+## Recommended next research step
+
+**Look for a finite counterexample bound for one given type.** Start with targets made from arrows, intersections, result tags and $\Omega$, excluding nested markers. Try the earlier [weight bound](HP/Width.lean) plus one for width, together with the new height bound. The proof must show that wider nodes can be replaced without masking failure of the typing. Then prove that the resulting finite normal forms have decidable typing. A separate argument will be needed for markers inside arrows because the introduction rule can choose related types of arbitrary width.
+
+A successful result would yield a decision procedure for whether one type holds for all HP. That is different from deciding whether an arbitrary input term is HP, which the original obstruction rules out. It would also make no decision claim about checking all members of an arbitrary infinite family.

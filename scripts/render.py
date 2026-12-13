@@ -11,6 +11,7 @@ PARTS = [
     ("meta", "Reduction and expansion", "metatheory.md"),
     ("negative", "Non-enumerability", "negative.md"),
     ("families", "Arbitrary type families", "families.md"),
+    ("coverage", "Finite approximation", "coverage.md"),
     ("checks", "Reproduction", "README.md"),
     ("reviews", "Review record", "reviews/README.md"),
     ("sources", "Sources and scope", "sources.md"),
@@ -96,7 +97,7 @@ def render(slug, label, source, number):
     raw = (ROOT / source).read_text()
     if slug == "overview":
         raw = raw.split("## Read the argument")[0]
-        raw = re.sub(r"^\[.*\]\(paper\.html\)$", "", raw, flags=re.M)
+        raw = raw.replace(" · [Offline HTML](paper.html)", "")
         raw = raw.replace("# TLCA 20 · ", "# ")
     if slug == "checks":
         raw = "# Reproduce the checks\n" + raw.split("## Reproduce\n")[1]

@@ -1,3 +1,3 @@
 import HP.Turing
-import HP.Worked
-import HP.Families
+import HP.ArrowDepth
+import HP.FiniteCoverage

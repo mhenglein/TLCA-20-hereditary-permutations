@@ -1,0 +1,984 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=27mm,headheight=23pt,headsep=9mm,footskip=14mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{lmodern}
+\usepackage{xcolor,booktabs,array,enumitem,fancyhdr,titlesec}
+\usepackage[unicode,colorlinks=true]{hyperref}
+\definecolor{Ink}{HTML}{172F3B}
+\definecolor{Accent}{HTML}{046257}
+\definecolor{Warm}{HTML}{88471F}
+\definecolor{Line}{HTML}{B7CDC8}
+\hypersetup{linkcolor=Accent,citecolor=Accent,urlcolor=Accent,
+  pdftitle={Type characterization of hereditary permutations},
+  pdfsubject={TLCA Problem 20. A Lean verification and extensions to arbitrary type families}}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.8em}
+\setlist{leftmargin=1.7em,itemsep=3pt,parsep=1pt,topsep=4pt}
+\setlist[enumerate]{label=\textcolor{Accent}{\arabic*.}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{Accent} TLCA 20\quad / \quad HEREDITARY PERMUTATIONS}
+\fancyhead[R]{\small\sffamily\color{Warm}\nouppercase{\leftmark}}
+\fancyfoot[L]{\small\sffamily\color{Accent}Lean 4 verification\quad / \quad 13 December 2026}
+\fancyfoot[R]{\small\sffamily\color{Ink}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{Line}\leaders\hrule height \headrulewidth\hfill}}
+\titleformat{\section}{\color{Ink}\LARGE\bfseries}{\textcolor{Warm}{\thesection}}{0.65em}{}
+\titleformat{\subsection}{\large\bfseries\color{Accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{9pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+\newcommand{\chapterpage}[2]{\clearpage\section{#2}\markboth{#1}{#1}}
+\newcommand{\HP}{\mathsf{HP}}
+\newcommand{\FHP}{\mathsf{FHP}}
+\newcommand{\BT}{\mathop{\rm BT}}
+\newcommand{\rk}{\mathop{\rm rk}}
+\newcommand{\Nat}{\mathbb N}
+\newcommand{\To}{\longrightarrow_\beta^*}
+\newcommand{\term}[1]{\texttt{\small #1}}
+\newcommand{\lean}[2]{\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/main/HP/#1.lean}{\term{#2}}}
+\newcommand{\evidence}[1]{\par\smallskip{\raggedright\small\color{Ink}\textsf{\textbf{Lean.}}\enspace #1\par}}
+\newcommand{\result}[1]{\par\medskip{\large\bfseries\color{Ink}#1}\par}
+\newcommand{\row}[3]{\hyperref[#1]{\textsf{#2}} & #3 & \pageref{#1}\\[3pt]}
+\linespread{1.055}
+\raggedbottom
+\begin{document}
+\color{Ink}
+
+\thispagestyle{empty}
+\pdfbookmark[0]{Results and contents}{start}
+{\sffamily\bfseries\color{Accent} TLCA 20\quad / \quad LEAN 4 VERIFICATION}
+\hfill {\small\sffamily 13 December 2026}\par
+{\color{Line}\hrule height 0.7pt}
+\vspace{6mm}
+{\fontsize{30}{34}\selectfont\bfseries
+Type characterization of\\hereditary permutations\par}
+\vspace{2mm}
+{\large\color{Warm} Tatsuta's solution, arbitrary type families and finite approximation\par}
+\vspace{3mm}
+
+\textbf{Question.} Can a type system recognize the closed lambda terms whose
+possibly infinite B\"ohm trees permute their arguments at every node?
+Mariangiola Dezani-Ciancaglini posed this as TLCA Problem 20 \cite{tlca}.
+
+\textbf{Tatsuta's answer.} Makoto Tatsuta proved that these terms are not
+recursively enumerable. In particular, no effective system of finite
+derivations can recognize them by one type. He gave an intersection type
+system in which a closed term is a hereditary permutation exactly when it
+has every type $p_1,p_2,\ldots$ \cite{nii,lics}. We verify both results in
+Lean 4. Our negative proof uses a term that constructs its own syntax.
+
+\textbf{Further results.} The tests at depths $1,2,4,8,\ldots$ suffice.
+Within Tatsuta's rules, any exact family must expose tests of unbounded
+depth by intersection projections alone. Moreover, each type true of all
+finite hereditary permutations is true of all hereditary permutations.
+This rules out recognizing just the finite ones by requiring all the types
+in any family, even a noncomputable family.
+
+\medskip
+{\large\bfseries Reading guide}\par
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lr@{}}
+\toprule
+\row{sec:tree}{Trees and examples}{What the tests observe}
+\row{sec:typing}{The typing system}{A derivation for a swap}
+\row{sec:meta}{Metatheory}{Reduction and expansion}
+\row{sec:depth}{The depth theorem}{Both implications}
+\row{sec:whole}{Infinite trees}{Agreement across depths}
+\row{sec:negative}{Non-enumerability}{The diagonal argument}
+\row{sec:chain}{Self-reference}{A term that tests its own code}
+\row{sec:tape}{Finite proofs}{Machines and proof search}
+\row{sec:families}{Arbitrary families}{Which markers are necessary?}
+\row{sec:transfer}{The lower bound}{Why common arrows fail}
+\row{sec:cut}{Finite approximation}{A uniform rank bound}
+\row{sec:closure}{Consequences}{The limit of finite examples}
+\row{sec:examples}{Two sharp contrasts}{Depth and number of children}
+\row{sec:check}{Verification}{Coverage, checks and next question}
+\row{sec:refs}{References}{Sources and scope}
+\bottomrule
+\end{tabular*}
+\vfill
+{\small\sffamily\color{Accent}
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations}{Source, Lean proofs and replay evidence}
+\hfill Research note \quad / \quad Internal review\par}
+
+\chapterpage{Definitions}{What counts as a permutation?}\label{sec:tree}
+
+Work with finite, untyped lambda terms up to renaming bound variables.
+One beta step replaces $(\lambda x.M)N$ by the capture-free substitution
+$M[N/x]$ at any position. Write $\To$ for zero or more such steps. A head
+normal form is
+\[
+   \lambda x_1\ldots x_m.\,y\,M_1\cdots M_l .
+\]
+Its B\"ohm tree records the binders and the head variable $y$ at the root
+and continues recursively on the $M_i$. If no head normal form exists,
+the tree is $\bot$.
+
+\subsection{The root and its descendants}
+
+Expose a first lambda $\lambda z.t$ and inspect $t$ expecting $z$. At any
+node expecting $y$, use fresh binders and require a head of the form
+\[
+   \lambda x_1\ldots x_m.\,y\,t_1\cdots t_m .
+\]
+Choose a permutation $\pi$ of $1,\ldots,m$. The $i$th child must satisfy
+the same condition expecting $x_{\pi(i)}$. Use the greatest relation
+preserved by this clause. Thus an infinite branch is allowed. A missing
+head, missing binder or repeated child head is forbidden.
+
+The root uses $z$ once. Every other binder is used once at the next
+level. Conversely these occurrence conditions give the required bijection
+at each node. This is the tree reading of \cite[Def.~2.3]{nii} and agrees
+with \cite[Def.~9]{groups}. We write $\HP$ for the tree property and
+$\FHP$ for the additional requirement of finite height. Branching is finite,
+so finite height is equivalent to a finite tree.
+
+\subsection{A finite term with an infinite tree}
+
+The swap $\lambda zxy.z\,y\,x$ has a root and two leaves. By contrast, set
+\[
+   U=\lambda rzx.z\,(r\,r\,x),\qquad J=\lambda z.U\,U\,z .
+\]
+Two contractions give $U\,U\,z\To\lambda x.z\,(U\,U\,x)$.
+The child repeats the same form with a new expected variable. This
+one repeating pattern proves membership in $\HP$. A height bound for
+the body would give a strictly smaller bound for the identical pattern.
+Hence $J\notin\FHP$.
+
+\subsection{The closed-input convention}
+
+TLCA asks about closed terms. The tree can lose free variables under
+reduction. For example $(\lambda u.\lambda z.z)y$ has free $y$, yet reduces
+to the identity and has every marker in the empty context. The Lean
+predicate \term{Hereditary} describes the observed tree.
+\term{TLCA} also checks closure of the input syntax. The formalization
+uses de Bruijn indices, with zero the nearest binder. Under $m$ more
+binders an expected index $i$ becomes $i+m$.
+
+\evidence{\lean{Tree}{Tree}, \lean{Tree}{FiniteHP}, \lean{Examples}{infinite\_not\_finite},
+\lean{Characterization}{free\_erasure}, \lean{Characterization}{on\_closed}.}
+
+\chapterpage{Assignment rules}{Tatsuta's type assignment}\label{sec:typing}
+
+Types are built from $\Omega$, result tags $q_k$ for $k\ge 0$, markers
+$p_n$ for $n\ge 1$, arrows and binary intersections. Arrows associate to
+the right. A declaration assigns one type to each of finitely many
+distinct variables. The ordinary rules are variable lookup, arrow
+introduction and elimination, intersection introduction and the two
+projections. Every term has type $\Omega$ in every context. There is no
+additional subtyping rule.
+
+\subsection{Matching the argument and binder orders}
+
+Start with $\Omega\sim_0\Omega$. Given $A_i\sim_d B_i$ for $1\le i\le m$
+and a permutation $\pi$, form
+\[
+ (B_{\pi(1)}\to\cdots\to B_{\pi(m)}\to q_k)
+ \ \sim_{d+1}\
+ (A_1\to\cdots\to A_m\to q_k).
+\]
+The sets of tags in the child pairs must be pairwise disjoint and must
+omit $q_k$. Related types contain only arrows, tags and $\Omega$.
+When $m=0$ the result is $q_k\sim_{d+1}q_k$.
+The additional introduction rule is
+\[
+   \frac{\Gamma,z:A\vdash t:B \qquad A\sim_n B}
+        {\Gamma\vdash\lambda z.t:p_n}\quad(n\ge 1).
+\]
+We follow the positive marker rule and the examples using $q_0$ in
+\cite[Def.~5.1]{nii}, where the two printed index conventions differ.
+Lean's \term{Ty.p d} denotes $p_{d+1}$. Depth zero is the base relation.
+
+\subsection{A worked derivation}
+
+Take $S=\lambda zxy.z\,y\,x$. Choose distinct tags and put
+\[
+ A=q_2\to q_1\to q_0,\qquad B=q_1\to q_2\to q_0 .
+\]
+In the context $z:A,x:q_1,y:q_2$, applying $z$ to $y$ gives type
+$q_1\to q_0$. Applying the result to $x$ gives $q_0$. Abstract $y$
+first, then $x$. We obtain $z:A\vdash\lambda xy.z\,y\,x:B$.
+The leaf pairs $(q_1,q_1)$ and $(q_2,q_2)$ are related at depth one.
+Their transposition gives $A\sim_2 B$, so $\vdash S:p_2$.
+
+Let $D=(\lambda u.uu)(\lambda u.uu)$. Depth one checks the root head
+and arity. The next level checks the children's heads as well.
+
+\begin{center}
+\begin{tabular*}{0.94\linewidth}{@{}l@{\extracolsep{\fill}}ccc@{}}
+\toprule
+Term & $p_1$ & $p_2$ & Every $p_n$\\
+\midrule
+$\lambda zxy.z\,y\,x$ & Yes & Yes & Yes\\
+$\lambda zxy.z\,x\,x$ & Yes & No & No\\
+$\lambda zx.z\,D$ & Yes & No & No\\
+$(\lambda u.\lambda z.z)D$ & Yes & Yes & Yes\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\evidence{\lean{Types}{Rel}, \lean{Types}{Has}, \lean{Worked}{swap\_at\_two},
+\lean{Worked}{duplicate\_tests}, \lean{Worked}{bottom\_tests}, \lean{Worked}{erased\_divergence}.}
+
+
+\chapterpage{Metatheory}{Why reduction preserves typing}\label{sec:meta}
+The following facts are independent of the characterization theorem.
+In particular, the proof of head convergence does not assume membership
+in $\HP$. They replace the auxiliary arguments of \cite[Sec.~6]{nii}
+where convenient.
+
+\result{Lemma 1. Subject reduction and expansion}
+If $M\To N$, then $\Gamma\vdash M:A$ exactly when $\Gamma\vdash N:A$.
+
+\subsection{Reduction}
+
+To invert a typing of a lambda, trace a path of intersection projections
+to the desired type. At an intersection introduction follow the indicated
+premise. At a projection extend the path. An arrow or marker at the end
+must come from its own introduction rule. A lambda cannot have a bare
+$q_k$ type. This argument avoids assuming a particular last inference.
+
+Renaming preserves a typing if the map preserves the type of each
+declared slot. Substitution preserves a typing if it replaces each such
+slot by a term of its declared type. Under a lambda, keep the new slot
+and shift the old images. Induction on the derivation proves both facts.
+For a redex, invert the function's arrow and substitute the argument
+in the resulting body derivation. Induction lifts this step through each
+compatible position.
+
+\subsection{Expansion}
+
+From a typing of $M[N/x]$ at $T$, recover some type $X$ for $N$ and a
+typing of $M$ at $T$ with $x:X$. At the substituted occurrence take
+the type required there. When the argument is unused take $\Omega$.
+If two branches require $X_1$ and $X_2$, combine the requirements into
+$X_1\cap X_2$. Each old derivation now uses the appropriate projection.
+
+To carry the induction under further binders, keep the declaration as
+a function of the unknown type $X$. Each projection must still allow
+reuse of the corresponding branch. A typed image of a variable must
+still yield a choice of $X$ typing its source variable. These properties
+survive a fresh binder. For an old variable, reflect the shifted lookup,
+apply the old property and shift back. This proves anti-substitution
+even when copies occur at different binder depths. Arrow introduction
+and application reconstruct the redex. A second induction covers all
+compatible positions and intersection rules.
+
+\subsection{Exposing a head}
+
+Interpret a tag or marker by weak head convergence, $\Omega$ by all terms,
+and intersection by conjunction. At an arrow require convergence and
+preservation of the interpretation from domain to codomain on application.
+Induction on types shows that every variable spine belongs to every
+interpretation, and that reversing a weak head step preserves each
+interpretation. Induction on typings now gives the substitution lemma
+for this interpretation. Apply it to the identity substitution. At an
+arrow chain ending in $q_k$, each exposed lambda consumes a domain.
+The final tag forbids further lambdas. Thus a full head is reached.
+
+\evidence{\lean{Meta}{subst\_has}, \lean{Expansion}{anti\_substitution},
+\lean{Expansion}{beta\_iff}, \lean{WeakNormalization}{realize}, \lean{Read}{has\_head\_q}.}
+
+\chapterpage{Characterization}{One marker for each depth}\label{sec:depth}
+
+Let $P_0(i,t)$ always hold. For $P_{d+1}(i,t)$, expose the head expecting
+index $i$. After $m$ new lambdas this index is $i+m$. Require $m$ children
+and a permutation of $0,\ldots,m-1$ assigning them expected indices.
+Each child must pass $P_d$ at its assigned index. Write $T_d(M)$ if $M$
+exposes a first lambda with body $t$ satisfying $P_d(0,t)$. In particular
+$T_0$ still requires that first lambda.
+
+Use deterministic weak head reduction, descending under exposed
+lambdas, for $T_d$. Separately let $T_d^\beta$ allow arbitrary compatible
+beta steps to expose each required form, as in \cite[Sec.~4]{nii}.
+
+\result{Theorem 2. The depth characterization}
+For $n\ge 1$ the following implications form a cycle.
+\[
+ T_n(M)\quad\Longrightarrow\quad T_n^\beta(M)
+ \quad\Longrightarrow\quad (\vdash M:p_n)\quad\Longrightarrow\quad T_n(M).
+\]
+The first inclusion holds because each head step is a beta step.
+
+\subsection{Completeness from arbitrary reductions}
+
+For a depth-$d$ scheme expecting $z$, build $A\sim_d B$ with the body
+typed at $B$ whenever $z:A$. Require all tags to exceed any given
+previous bound. At zero take $\Omega$ twice. At the next depth choose
+a fresh root tag. Visit the children in argument order, starting the
+next child above every tag used so far. Each witness type is finite.
+Reorder the pairs into binder order by the given matching. The relation
+now supplies the two arrow chains from Section~\ref{sec:typing}.
+Apply the head to the typed children and abstract the binders. Expansion
+transports the derivation back along the chosen reductions. The
+distinguished first lambda receives $p_n$ by the marker rule.
+
+\subsection{Soundness from a derivation}
+
+A marker in the empty context must expose a lambda. No variable spine
+can have that type there. Invert the lambda to obtain $A\sim_n B$.
+For the induction keep a context of $\Omega$ or chains ending in a tag.
+Only the expected variable may return a tag of the current pair.
+
+At positive depth the input and output chains have equal length $m$
+and end in the same tag. Each of the $l$ lambdas exposed by the body
+consumes one output domain. The head must return the parent tag.
+The invariant excludes older variables and disjointness excludes new
+ones. The head is therefore the expected variable. Inverting its
+applications forces exactly $l$ arguments. If $l<m$, corresponding
+unused domains agree. At positive child depth their shared tag forces
+the same child pair. At depth zero all pairs are equal. Cancelling this
+suffix leaves the actual binders in permutation order. The sibling
+tags are disjoint, restoring the invariant for each recursive call.
+
+\evidence{\lean{Build}{completeness}, \lean{Colors}{active\_perm},
+\lean{Read}{read\_link}, \lean{Read}{soundness}, \lean{Characterization}{full\_depth\_iff}.}
+
+\chapterpage{Infinite trees}{From finite depths to a whole tree}\label{sec:whole}
+
+\result{Theorem 3. Tatsuta's characterization}
+For a closed term $M$,
+\[
+    M\in\HP \quad\Longleftrightarrow\quad
+    \text{for every } n\ge1,\quad \vdash M:p_n.
+\]
+The statement for unrestricted input syntax holds with the tree
+interpretation of $\HP$. Syntactic closure must be required separately
+to describe exactly the original domain.
+
+\subsection{Why the permutations agree across depths}
+
+A tree satisfying the greatest relation from Section~\ref{sec:tree}
+passes every finite test by induction. Conversely, consider the relation
+of pairs $(i,t)$ passing all the positive tests $P_d(i,t)$. It suffices
+to show that every such pair exposes the required node with children
+again in the relation.
+
+Weak head reduction is deterministic. A lambda and a variable spine
+have no further weak head step. Consequently, every successful head
+observation of a given term yields the same binder count, head index
+and ordered arguments. This follows by cancelling common weak steps,
+then descending under each exposed lambda. The first lambda in $T_d$
+is unique for the same reason.
+
+Use the depth-two observation to fix a permutation. At this depth each
+child has exposed its own head. If a child passes positive tests expecting
+indices $i$ and $j$, uniqueness gives $i+l=j+l$ where $l$ is its number
+of lambdas. Hence $i=j$. Each deeper observation must therefore use
+the very same list of child labels. For any desired child depth $d\ge1$,
+use the parent test at depth $d+1$. The fixed permutation works there,
+so all children pass all positive tests. This establishes the required
+closure. Theorem~2 completes both implications.
+
+The same inclusions identify the tree property defined using arbitrary
+head normal reducts. No general standardization theorem is needed.
+
+\subsection{What can be dropped?}
+
+If $n\ge m\ge1$, a depth-$n$ scheme truncates to a depth-$m$ scheme.
+Thus testing just $p_1,p_2,p_4,p_8,\ldots$ suffices. The full family
+already has a simple effective description. Doubling gives a sparser one.
+
+Conversely, let $F_0(z)=\lambda x.x$ and define
+$F_{j+1}(z)=\lambda x.z(F_j(x))$ with fresh names. The closed term
+$\lambda z.F_j(z)$ passes the positive depths up to $j$ and no others.
+The faulty head is immediate at zero. Each new correct unary node delays
+it by one. Thus a selection of markers works exactly when its depths
+are unbounded. This includes a counterexample to the empty selection.
+The argument gives no finite stopping test for a general term.
+
+\evidence{\lean{Tree}{tree\_iff}, \lean{Tree}{hereditary\_iff},
+\lean{Characterization}{characterization}, \lean{Characterization}{full\_tree\_iff},
+\lean{Characterization}{p\_exact}, \lean{Characterization}{subfamily\_iff},
+\lean{Characterization}{powers\_iff}.}
+
+
+\chapterpage{Diagonal argument}{Why a recognizer cannot exist}\label{sec:negative}
+
+\result{Theorem 4. Non-enumerability}
+No deterministic binary tape machine halts exactly on hereditary
+permutations, even if it need only be correct on closed terms. Here
+recognition means halting on members and running forever on nonmembers.
+
+\subsection{Tatsuta's original argument}
+
+In \cite[Sec.~3]{nii}, Tatsuta considers indices of unary primitive
+recursive functions that are positive at every input. For a program
+on its own index, specialize the primitive recursive test for a halting
+witness. The resulting unary function stays positive exactly when the
+self-computation diverges. Specialization is effective by composition
+and pairing. An enumeration of everywhere-positive indices would thus
+give a program halting on precisely the indices that diverge on themselves.
+Running it on its own index gives a contradiction.
+
+Tatsuta represents the total evaluator for primitive recursive indices
+in the lambda calculus. At stage $k$ a positive answer extends a unary
+permutation by one node. A zero gives a divergent child or a missing
+root head. Thus the constructed term belongs to $\HP$ exactly for
+everywhere-positive indices. We use this argument for comparison.
+The Lean proof below replaces the evaluator with explicit self-quotation.
+
+\subsection{A term that builds the code of its own application}
+
+Suppose a closed lambda program $v$ takes a syntax code $[t]$ and
+a Church numeral $\overline{k}$ to a Boolean for every $k$, with $t$
+closed. Say that it accepts $[t]$ if some $k$ gives true. Section~\ref{sec:tape}
+constructs such a verifier from any proposed tape recognizer.
+
+Encode finite syntax as binary trees with distinct constructor tags and
+unary indices. A tree is represented by its fold. A leaf is
+$L=\lambda l n.l$ and a node is
+\[
+   N=\lambda a b l n.n\,(a\,l\,n)\,(b\,l\,n).
+\]
+There is a closed constructor $C$ with $C\,[a]\,[b]\To[a\,b]$.
+To quote a tree's code, fold it with leaf value $[L]$ and branch
+function $\lambda a b.C\,(C\,[N]\,a)\,b$. Induction gives the code
+of the original code. Combining this with the input by $C$ yields
+a closed term $Q$ satisfying
+\[
+    Q\,[t]\To[\,t\,[t]\,].
+\]
+Only explicit syntax is supplied to this operation.
+
+The two Boolean outcomes cannot both be reachable. Otherwise use the
+two results to select between the swap and $\lambda z.F_0(z)$.
+Their first depth tests differ, contradicting the invariance of that
+test under beta reduction proved above.
+
+\evidence{\lean{Quote}{code\_inj}, \lean{Quote}{diag\_spec},
+\lean{Negative}{flags\_distinct}.}
+
+\chapterpage{Self-reference}{A chain that detects acceptance}\label{sec:chain}
+
+Write $S$ for Church successor, $K=\lambda z y.y$ and $v$ for the
+candidate verifier. Form the finite lambda terms
+\begin{align*}
+ F&=\lambda r e k.(v\,e\,k)\,K\,
+       (\lambda z y.z\,(r\,r\,e\,(S\,k)\,y)),\\
+ H(x,k)&=\lambda z.F\,F\,x\,\overline{k}\,z .
+\end{align*}
+In these expressions $x$ denotes a closed input code, $k$ a natural
+number and the Boolean chooses between its first and second arguments.
+All binders are fresh.
+
+If the test succeeds at $k$, the stage reduces to $\lambda z y.y$.
+This term has the wrong root head. It fails every positive depth.
+If the test fails at $k$, the stage reduces to
+\[
+   \lambda z y.z\,(F\,F\,x\,\overline{k+1}\,y).
+\]
+This has the correct unary root. Its single child continues the same
+construction at the next number.
+
+\subsection{The finite interval lemma}
+
+For every $d\ge0$, $T_d(H(x,k))$ holds just when no test succeeds at
+any $i$ with $k\le i<k+d$. At zero there is a first lambda and the
+interval is empty. At a successor, the verifier returns a Boolean.
+A success immediately violates the required head. A failure consumes
+one good node, leaving the test at depth $d$ and the remaining interval.
+Theorem~2 transfers these observations across the indicated reductions.
+
+Taking all positive depths gives
+\[
+   H(x,0)\in\HP \quad\Longleftrightarrow\quad
+   \neg\exists k.\ v\,x\,\overline{k}\To\mathsf{true}.
+\]
+In one direction, a witness $k$ would already contradict depth $k+1$.
+In the other, absence of any witness gives every finite interval.
+
+\subsection{Give the chain its own code}
+
+Take $D_v=\lambda u.H(Q\,u,0)$ and $W=D_v\,[D_v]$. The variable $u$
+in $H$ is shifted under the binder for $z$. The term $W$ is closed and
+reduces by quotation to $H([W],0)$. It belongs to $\HP$ exactly when
+$v$ does not accept $[W]$. If $v$ recognizes $\HP$, then $v$ accepts
+$[W]$ exactly when it does not accept $[W]$. This is impossible.
+
+The construction needs the verifier to produce Booleans on all witnesses
+for this closed input. It does not ask for a bound on the time of its
+first success, or for any behavior on open inputs.
+
+\evidence{\lean{Stream}{hit}, \lean{Stream}{miss},
+\lean{Counter}{prefix\_iff}, \lean{Negative}{diagonal\_closed},
+\lean{Negative}{diagonal\_steps}, \lean{Negative}{diagonal\_spec},
+\lean{Negative}{not\_enumerable\_on\_closed}.}
+
+\chapterpage{Finite proofs}{From machines to finite derivations}\label{sec:tape}
+
+\subsection{Why the verifier model suffices}
+
+A machine has one two-way infinite tape of bits, initially blank outside
+the input. Zero is blank. State zero starts a finite transition table.
+An instruction writes, moves one cell left or right, and names a next
+state. A missing row halts. After halting the configuration stays fixed.
+A leaf is encoded by $1$, a fork by $0$ and the two successive child
+codes. Induction proves unique parsing even before arbitrary suffixes.
+Trailing zeros cannot identify different syntax codes.
+
+The formal simulator uses two lists for the tape, starting immediately
+to the left of the head and at the head respectively. A missing cell
+reads as zero. A finite case analysis implements the table. A fold
+constructs the initial tape, and a Church numeral iterates the transition.
+Induction on the bound $k$ proves that the resulting closed lambda
+program returns the exact halting flag at time $k$. Hence a machine
+recognizer supplies the verifier ruled out in Section~\ref{sec:chain}.
+This proves Theorem~4. Only this direction of simulation is required.
+
+\result{Theorem 5. The obstruction to finite derivations}
+
+Use three arbitrary finite tables recognizing legal judgments, individual
+rule instances and the requested relation between a term and a conclusion.
+A rule instance contains a conclusion and a finite ordered list of premises,
+possibly empty. Judgments are finite binary trees. Derivations are
+inductively generated. No such presentation recognizes exactly $\HP$
+on closed inputs.
+
+\textit{Proof.} Give each node of a candidate proof a witness for the
+time when both the language and rule machines have halted. A single
+bound suffices because the larger of two halting times works for both.
+Conversely a successful bound supplies both required recognitions.
+A separate witness checks the final target relation.
+
+A tree fold computes the candidate's conclusion and the list of premise
+conclusions, checking both proof and list validity. A leaf is an empty
+list. A list node consists of a proof and a remaining list. A proof node
+pairs its witnessed conclusion with its list of child proofs. Structural
+induction extracts a derivation from any passing certificate and supplies
+a certificate for every derivation.
+
+Search by height. Start with the leaf. At the next layer test the leaf
+and all pairs from the previous layer. Each layer is finite and every
+certificate appears at some layer. Lean compiles this search into the
+forbidden total witness verifier. The fixed-type case permits any context
+when the presentation encodes the corresponding target relation.
+\hfill$\square$
+
+\evidence{\lean{Compile}{bounded}, \lean{Turing}{no\_recognizer},
+\lean{Search}{program\_spec}, \lean{Rules}{enumerable},
+\lean{Turing}{Presentation.effective}, \lean{Turing}{Presentation.obstruction}.}
+
+
+\chapterpage{Target families}{Which type families work?}\label{sec:families}
+
+We now study the exact rules of Section~\ref{sec:typing}. These results
+go beyond the selection of markers in Section~\ref{sec:whole}.
+All targets are required in the empty context. A family $S$ can be any
+set of types. We assume no algorithm for selecting its members. Put
+\[
+   P_S(t)\quad\Longleftrightarrow\quad
+   \forall A\in S,\ \vdash t:A .
+\]
+
+A type $A$ \emph{exposes} $p_d$ if zero or more intersection projections
+reach $p_d$. Stop at arrows. Write $E(A)$ for these depths and $E(S)$
+for their union over $S$. Lean's \term{Exposes S i} means $i+1\in E(S)$.
+
+\begin{center}
+\begin{tabular*}{0.84\linewidth}{@{}l@{\extracolsep{\fill}}l@{}}
+\toprule
+Type & Exposed depths\\
+\midrule
+$p_3$ & $3$\\
+$p_2\cap(\Omega\cap p_7)$ & $2,7$\\
+$(p_9\to\Omega)\cap p_4$ & $4$\\
+$\Omega\to p_5$ & none\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\result{Theorem 6. Arbitrary targets}
+Consider the assertion that $P_S(t)\iff t\in\HP$ for every closed $t$.
+It is equivalent to the conjunction of these two requirements.
+\begin{enumerate}
+\item Every closed hereditary permutation has every target in $S$.
+\item The exposed depths $E(S)$ are unbounded.
+\end{enumerate}
+The first requirement is essential. Adding $q_0$ to all the markers
+would keep the second requirement and exclude the identity.
+
+Sufficiency follows by projection and truncation. For each requested
+depth $n$, project a target to some $p_d$ with $d\ge n$. By Theorem~2
+the term has $p_n$. Theorem~3 then applies. To prove necessity we need
+one counterexample per proposed bound, independent of the targets.
+
+\subsection{The two terminal forms}
+
+Let $V=\lambda r x.r\,r$ and $E=V\,V$. A head step gives
+$E\to_\beta\lambda x.E$. A finite head observation would shorten to
+one on the same term, which is impossible. For a template $L$ define
+\[
+ C_0(z,L)=L(z),\qquad C_{j+1}(z,L)=\lambda x.z\,(C_j(x,L)).
+\]
+Use fresh names and set $L_\infty(z)=E$. Then
+$D_j=\lambda z.C_j(z,L_\infty)$ passes exactly the first $j$ markers.
+For comparison take $W_w(z)=\lambda x_1\ldots x_w.z\,x_w\cdots x_1$.
+Each $\lambda z.C_j(z,W_w)$ is a closed finite hereditary permutation.
+
+\evidence{\lean{Limits}{endless\_no\_head}, \lean{Families}{good},
+\lean{Families}{bad\_exact}, \lean{Families}{family\_iff}.}
+
+\chapterpage{Lower bound}{Why common arrows accept the bad chain}\label{sec:transfer}
+
+Call $A$ \emph{common} if every closed finite hereditary permutation
+has type $A$. We show that any common arrow accepts $D_j$ for every $j$.
+Fix such an arrow $X\to Y$ and define a weight
+\begin{align*}
+ b(\Omega)&=0, & b(q_k)=b(p_n)&=1,\\
+ b(A\cap B)&=\max(b(A),b(B)), &
+ b(A\to B)&=1+b(A)+b(B).
+\end{align*}
+Related types have equal weight by induction. Permuting the domains
+of an arrow chain preserves their sum. A second bound follows by
+induction on the typing of a variable spine. If $z$ has declared weight
+at most $N$ and $\Gamma\vdash z\,t_1\cdots t_l:A$, then
+\[
+          b(A)=0\qquad\text{or}\qquad l+b(A)\le N.
+\]
+An application uses an arrow of positive weight, paying for one argument
+and bounding its domain. Intersections take the larger weight and
+projections cannot increase it. The universal rule gives weight zero.
+
+\subsection{Replacing a wide terminal}
+
+Take $N=b(X\to Y)$ and $w=N+1$. By commonness the good comparison
+of width $w$ has type $X\to Y$. Invert its first arrow. Both the expected
+head's type and the required body type have weight at most $N$.
+
+At the terminal $W_w$, under the same two bounds, split intersections
+and peel arrows. Each arrow reduces the required weight. Thus some lambda
+remains. A bare tag is impossible and $\Omega$ succeeds. A marker could
+choose a large pair, but its required body type ends in a tag. Peeling
+the remaining lambdas would either exhaust the arrows too soon or type
+the old head applied to $w>N$ arguments at positive weight. The spine
+bound excludes this. Consequently $E$ can take the same type, using
+expansion from $\lambda x.E$ at each peeled arrow.
+
+\subsection{Propagating the replacement}
+
+At $\lambda x.z\,t$, an arrow demand bounds the new binder by $N$.
+For a marker demand, inversion gives $A\sim_n B$ with $x:A$ and
+$z\,t:B$. The spine bound gives $b(B)\le N$ and $b(A)=b(B)$.
+Every application of $z$ also bounds the demanded type of $t$ by $N$.
+Transfer the child typing by induction and rebuild the derivation,
+including intersections. This proves the common arrow claim.
+
+Split a common target at all outer intersections. A bare tag is
+impossible and $\Omega$ always works. The marker calculation and the
+arrow claim now give
+\[
+             \vdash D_j:A\quad\Longleftrightarrow\quad
+             \forall d\in E(A),\ d\le j .
+\]
+If $E(S)$ were bounded by $j$, the nonmember $D_j$ would pass every
+target. The comparison width may vary with each arrow. The failing term
+does not. This proves necessity in Theorem~6.
+
+\evidence{\lean{Width}{charge}, \lean{Limits}{wide\_transfer},
+\lean{Limits}{unary\_transfer}, \lean{Families}{common\_exact}.}
+
+
+\chapterpage{Finite approximation}{How deep can a type see?}\label{sec:cut}
+
+We can replace the first requirement in Theorem~6 by a test on finite
+permutations of bounded height. For this purpose measure the nesting of
+argument types. Unlike the weight used for the preceding width argument,
+this rank can stay small even for a long chain of arrows.
+\begin{align*}
+ \rk(\Omega)&=0, &
+ \rk(q_k)&=1,\qquad \rk(p_n)=n+1,\\
+ \rk(A\cap B)&=\max(\rk(A),\rk(B)), &
+ \rk(A\to B)&=\max(\rk(A)+1,\rk(B)).
+\end{align*}
+Write $u\equiv_d^\Gamma t$ if for every type $A$ of rank at most $d$,
+$\Gamma\vdash u:A$ holds exactly when $\Gamma\vdash t:A$.
+Omit $\Gamma$ for the empty context. Count a leaf as height one.
+
+\result{Theorem 7. Uniform finite approximation}
+If $T_d(t)$ holds, there is one closed $u\in\FHP$ of height at most
+$d+1$ with $u\equiv_d t$. Thus the same witness preserves every
+successful and failed type judgment through rank $d$.
+
+\subsection{Two rank bounds}
+
+If $A\sim_j B$, both ranks are at most $j$. Induct on the relation.
+All domains have rank at most $j-1$ at a positive level $j$.
+The result tag has rank one. The bound holds for every permutation,
+regardless of the number of domains.
+
+Now let the declared head variable have rank at most $d+1$. Compare
+two spines with this same head whose respective arguments agree through
+rank $d$ in the current context. A typing of the first spine has result
+rank at most $d+1$ and gives a typing of the second at that result.
+Induct on the derivation. Lookup and the universal rule give the bound.
+Intersection introduction takes a maximum and projection can only
+decrease it. At an application, the prefix has an arrow type of rank at
+most $d+1$. Its domain therefore has rank at most $d$. The corresponding
+argument can be substituted at that type. Interchanging the spines
+proves both directions.
+
+\subsection{Why a block of lambdas stays within the bound}
+
+When a lambda is typed at rank at most $d+1$, inverting an arrow
+binds a variable of rank at most $d$ and leaves a result of rank at most
+$d+1$. Inverting a marker $p_n$ binds a variable of rank at most $n\le d$
+by the first bound. Its body type also stays within the limit.
+Intersections split, the universal rule needs no premises, and a tag
+cannot type a lambda. Applying this argument to each initial lambda
+shows that all new binders lie within rank $d$. The old head's
+declaration has not changed.
+
+\evidence{\lean{FiniteCoverage}{link\_rank}, \lean{FiniteCoverage}{spine},
+\lean{FiniteCoverage}{under\_lam}, \lean{FiniteCoverage}{through\_lams}.}
+
+\chapterpage{Consequences}{The limit of finite examples}\label{sec:closure}
+
+\subsection{Constructing the finite witness}
+
+Prove the following statement by induction on $d$. For a body satisfying
+$P_d(i,t)$ there is a replacement of height at most $d+1$ expecting
+index $i$. It is well scoped whenever $i$ is in scope. In every context
+where that slot has rank at most $d$, the replacement agrees with the
+body on all types through rank $d$.
+
+At zero use the variable $i$. Types of rank zero are built from
+$\Omega$ by intersections, so every term has them. At a successor,
+retain the exposed head and its actual permutation. Replace each child
+by the finite term from the induction hypothesis. All the children
+expect newly bound variables. The bounds of Section~\ref{sec:cut}
+justify both directions of the replacement through the spine and the
+lambda block. The height increases by at most one. All child variables
+are in scope, and the old head remains at its shifted index. Lemma~1
+transfers the agreement back to the original body.
+
+Finally restore the distinguished first lambda. Inversion at a type of
+rank at most $d$ gives an admissible declaration for the body. The
+replacement is now closed. This proves Theorem~7.
+
+\result{Corollary 8. Closure under bounded observations}
+For the tree interpretation, even on unrestricted input syntax,
+\[
+ t\in\HP\quad\Longleftrightarrow\quad
+ \forall d\ \exists u\in\FHP,\quad u\text{ closed and }u\equiv_d t .
+\]
+The forward direction uses Theorem~7. Conversely, for each $n\ge1$
+use the witness of rank $n+1$ and test $p_n$. Theorem~3 applies.
+
+\subsection{Which positive examples suffice?}
+
+A type $A$ is common exactly when every closed hereditary permutation
+has it. Indeed, take $d=\rk(A)$ and transfer $A$ from the finite
+representative. It suffices to check finite permutations of height at
+most $d+1$. More precisely, one can check just the syntactic lambdas
+of that height. The construction above always produces a closed lambda, even
+when the original input begins with a redex.
+
+Equivalently, $A$ is common precisely when every term having
+$p_{\max(1,d)}$ also has $A$. For the forward direction truncate to
+$T_d$ and apply Theorem~7. For the reverse use Theorem~3 on finite
+permutations.
+
+It follows that no family $S$ can define exactly $\FHP$ by $P_S$ on
+closed inputs. Every required type would be common and hence admit
+the infinite $J$ of Section~\ref{sec:tree}. Thus $\HP$ is the smallest
+class containing $\FHP$ definable by such simultaneous typings.
+
+\evidence{\lean{FiniteCoverage}{finite\_representative},
+\lean{FiniteCoverage}{approximation\_iff}, \lean{FiniteCoverage}{one\_marker},
+\lean{FiniteCoverage}{least\_iff}, \lean{FiniteCoverage}{no\_family\_for\_fhp}.}
+
+\chapterpage{Examples}{Two limits of simplification}\label{sec:examples}
+
+\subsection{Rank two can still count arbitrarily many children}
+
+Let $X_k$ have $k$ input domains $\Omega$ followed by $q_0$.
+For every $k$, $X_k\to X_k$ has rank two. Consider a root with $m$
+new binders after $z$, head $z$ and $m$ arguments. The target
+$X_k\to X_k$ holds precisely when $m\le k$.
+
+Indeed, the head consumes its first $m$ domains using the universal
+rule on the arguments. The residual type is exactly what remains after
+the $m$ lambda introductions. If $m>k$, inverting the first $k$ arrows
+would leave a lambda at the bare tag $q_0$, which is impossible.
+
+In particular this type accepts every finite permutation of root
+arity at most $k$ and rejects the good comparison of width $k+1$,
+already at tree height two. Therefore rank alone cannot bound the
+width of counterexamples to commonness.
+
+\subsection{Arrow types can impose arbitrarily deep conditions}
+
+Define
+\[
+ B_0=\Omega,\qquad B_{d+1}=B_d\to\Omega\to\Omega,\qquad
+ A_d=B_d\to B_d .
+\]
+These types use neither tags nor markers. Nevertheless $T_d(t)$ implies
+$\vdash t:A_d$. For a body expecting a variable declared at $B_{d+1}$,
+a zero-argument node uses that declaration directly. A node binding
+at least two variables uses two lambda introductions and the universal
+rule. With one binder, the head requires the sole child at $B_d$ under
+the new declaration. Induction proves the claim.
+
+Now use $C_j$ from Section~\ref{sec:families} and set $L_D(z)=D$ for the
+loop $D=(\lambda u.uu)(\lambda u.uu)$. Compare two closed terms.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}ll@{}}
+\toprule
+Term & After $j$ good unary nodes & Targets $A_d$\\
+\midrule
+$\lambda z.C_j(z,L_D)$ & No first lambda & Exactly $d\le j$\\
+$D_j$ & Endless lambdas, no head & All $d$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+For the first row, inversion down the unary chain forces one argument
+test per node. If $d>j$, the loop would need an arrow type, impossible
+by weak head convergence. The second row follows from the common
+arrow result in Section~\ref{sec:transfer}. Neither term is in $\HP$.
+So arrow types can detect errors arbitrarily far down one chain, yet
+miss another chain altogether. Exposed marker depth alone cannot bound
+what a common type inspects. The sufficient rank bound need not be
+minimal either, since $\rk(A_d)=d+1$ while depth $d$ suffices.
+
+\evidence{\lean{FiniteCoverage}{arity\_iff}, \lean{FiniteCoverage}{next\_width},
+\lean{ArrowDepth}{enough}, \lean{ArrowDepth}{loop\_iff},
+\lean{ArrowDepth}{all\_arrows\_miss}.}
+
+
+\chapterpage{Verification}{What the formalization checks}\label{sec:check}
+
+\subsection{Reproducing the proof}
+
+The project pins Lean 4.33.1 and imports only \term{Init} and local
+modules in the proof library. It has no external package dependencies.
+With the pinned toolchain, Lake and Python 3.9 or later, run from the
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations}{repository root}
+\begin{quote}
+\term{python3 scripts/check.py}
+\end{quote}
+
+The script copies the source inputs into a clean build directory.
+It checks the toolchain revision, builds, type-checks explicit statements
+of the central results and compares the printed axiom sets. It also
+inspects all project declarations for dependencies outside the allowed
+core axioms. Finally, it replays the modules and runs Lean's bundled
+\term{leanchecker} with \term{-{}-fresh} on the root and its imports.
+
+\begin{center}
+\begin{tabular*}{0.91\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+\toprule
+Check & Verified scope\\
+\midrule
+Project modules, including the root & 33\\
+Declarations, including generated ones & 1,559\\
+Exact named axiom checks & 115\\
+Admissions and project-defined axioms & 0\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+Both of Tatsuta's results, uniform finite approximation and the
+impossibility result for $\FHP$ use only \term{propext} and
+\term{Quot.sound}. Four of the named results additionally use
+\term{Classical.choice} for the unrestricted family criteria.
+See the
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/main/checks/axioms.txt}{axiom list}
+and the
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/main/evidence/verification.json}{replay receipt}.
+
+\subsection{Scope of the verification}
+
+The negative proof uses explicit finite tape tables. A separately
+specified calculus must supply its judgment and target coding to apply
+the fixed-type corollary. We do not formalize equivalence of all models
+of computation, the original index evaluator, a general translation from
+named syntax or every auxiliary assertion of the source paper.
+The family criteria use Tatsuta's rules without extra subtyping.
+The application to closed inputs restricts a tree theorem that also
+allows erased free variables.
+
+\subsection{The next decision problem}
+
+Given one finite type $A$, can we decide whether it holds for all
+hereditary permutations? We have a bound on the height of a finite
+counterexample. The number of children is still unrestricted.
+A first step would be to bound width using the full syntax of $A$ for
+types without markers. A decision procedure would also need to check
+the remaining finite normal forms effectively. Neither step is claimed
+here. Deciding this property of a type is different from recognizing
+$\HP$ on an arbitrary input term.
+
+\chapterpage{Sources}{Sources and research context}\label{sec:refs}
+
+\subsection{Attribution and scope}
+
+The problem and solution are recorded in \cite{tlca}. We used the
+full NII report \cite{nii} for definitions and theorem numbers.
+The report's Theorems 3.6, 3.7 and 5.2 supply the central claims.
+The LICS publication \cite{lics} was checked bibliographically.
+The earlier work on invertibility \cite{dezani,bk} provides context.
+We prove no new claim about invertibility in a lambda theory.
+
+Vial \cite[Thm.~34]{vial} obtains a single distinguished type using
+potentially infinite derivations with an approximability requirement.
+This lies outside Theorem~5. The coinductive definition in
+\cite{groups} makes the finite-tree restriction explicit.
+Altenkirch's Agda formalization \cite{altenkirch} concerns isomorphisms
+of simple types and uses typed normal forms.
+
+The arbitrary-family criterion, finite approximation argument and
+examples are additional deductions in this project. A bounded literature
+and code search found no exact prior Lean implementation. This does not
+establish priority. Codex developed the proofs and exposition. Separate
+internal mathematical and Lean reviews examined the definitions and new
+arguments. The work has not undergone external peer review.
+
+\begingroup
+\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{4pt}
+\bibitem{tlca} M. Dezani-Ciancaglini.
+\href{https://tlca.di.unito.it/opltlca/opltlcasu27.html}{Type theoretic
+characterisation of hereditary permutations}. TLCA Problem 20, 2006.
+Solution credited to M. Tatsuta.
+
+\bibitem{nii} M. Tatsuta.
+\href{https://www.nii.ac.jp/TechReports/public_html/07-010E.pdf}{Types for
+Hereditary Permutators}. Technical Report NII-2007-010E, National
+Institute of Informatics, November 2007.
+
+\bibitem{lics} M. Tatsuta.
+\href{https://doi.org/10.1109/LICS.2008.18}{Types for Hereditary Permutators}.
+Proceedings of the 23rd IEEE Symposium on Logic in Computer Science,
+pp.~83--92, 2008.
+
+\bibitem{dezani} M. Dezani-Ciancaglini.
+\href{https://doi.org/10.1016/0304-3975(76)90085-2}{Characterization of
+normal forms possessing inverse in the $\lambda$-$\beta$-$\eta$-calculus}.
+Theoretical Computer Science, 1976.
+
+\bibitem{bk} J. A. Bergstra and J. W. Klop.
+\href{https://doi.org/10.1016/0304-3975(80)90032-8}{Invertible terms in
+the lambda calculus}. Theoretical Computer Science 11, pp.~19--37, 1980.
+
+\bibitem{vial} P. Vial.
+\href{https://doi.org/10.4230/LIPIcs.FSCD.2019.33}{Sequence Types for
+Hereditary Permutators}. FSCD 2019, LIPIcs 131, article 33, 2019.
+
+\bibitem{groups} A. Bucciarelli, A. De Faveri, G. Manzonetto and A. Salibra.
+\href{https://arxiv.org/abs/2602.05654}{Groups and Inverse Semigroups
+in Lambda Calculus}. arXiv:2602.05654, 2026.
+
+\bibitem{altenkirch} T. Altenkirch.
+\href{https://arxiv.org/abs/2611.26507}{Hereditary permutations for simple
+types revisited: A baby case for University Algebra}. arXiv:2611.26507, 2026.
+\end{thebibliography}
+\endgroup
+
+\end{document}

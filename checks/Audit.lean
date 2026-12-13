@@ -123,6 +123,56 @@ example (S : Ty → Prop) :
 #print axioms HP.Family.necessary
 #print axioms HP.Family.family_iff
 
+section
+open HP HP.Coverage
+example (A : Ty) : (∀ t, Closed t → FiniteHP t → Has [] t A) ↔
+    (∀ t, Closed t → Hereditary t → Has [] t A) := common_iff
+example (S : Ty → Prop) :
+    ¬ (∀ t, Closed t → ((∀ A, S A → Has [] t A) ↔ FiniteHP t)) := no_family_for_fhp S
+example (t : Tm) : Hereditary t ↔ ∀ n, ∃ u, Closed u ∧ FiniteHP u ∧
+    ∀ A, rank A ≤ n → (Has [] u A ↔ Has [] t A) := approximation_iff
+example (k m : Nat) : rank (window k) = 2 ∧
+    (Has [] (Tm.lam (Family.wide m)) (window k) ↔ m ≤ k) := ⟨window_rank k, wide_iff m k⟩
+end
+
+section
+open HP HP.ArrowDepth
+example (n d : Nat) : Has [] (Tm.lam (Family.chain n diverge)) (Ty.arr (req d) (req d)) ↔ d ≤ n := loop_iff
+example (t : Tm) (h : Hereditary t) (d : Nat) : Has [] t (target d) := all_good h d
+example (n d : Nat) : Has [] (Family.bad n) (target d) := all_arrows_miss n d
+end
+
+#print axioms HP.Coverage.link_rank
+#print axioms HP.Coverage.spine
+#print axioms HP.Coverage.under_lam
+#print axioms HP.Coverage.finite_cut
+#print axioms HP.Coverage.finite_representative
+#print axioms HP.Coverage.forces
+#print axioms HP.Coverage.common_forces
+#print axioms HP.Coverage.covers_iff
+#print axioms HP.Coverage.common_iff
+#print axioms HP.Coverage.exact_iff
+#print axioms HP.Coverage.no_family_for_fhp
+#print axioms HP.Coverage.approximation_iff
+#print axioms HP.Coverage.least_iff
+#print axioms HP.Coverage.one_marker
+#print axioms HP.Coverage.window_rank
+#print axioms HP.Coverage.arity_iff
+#print axioms HP.Coverage.wide_iff
+#print axioms HP.Coverage.next_width
+#print axioms HP.ArrowDepth.sufficient
+#print axioms HP.ArrowDepth.enough
+#print axioms HP.ArrowDepth.all_good
+#print axioms HP.ArrowDepth.plain_var
+#print axioms HP.ArrowDepth.plain_app
+#print axioms HP.ArrowDepth.child
+#print axioms HP.ArrowDepth.no_arrow
+#print axioms HP.ArrowDepth.loop_closed
+#print axioms HP.ArrowDepth.loop_test
+#print axioms HP.ArrowDepth.fails_at
+#print axioms HP.ArrowDepth.loop_iff
+#print axioms HP.ArrowDepth.all_arrows_miss
+
 open Lean in
 run_cmd do
   let env ← getEnv
