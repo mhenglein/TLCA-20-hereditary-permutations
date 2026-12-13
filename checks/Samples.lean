@@ -68,11 +68,19 @@ def extension (i : Nat) : Bool :=
 #eval (List.range 6).all extension
 #eval targets.all (fun A => tag (resolve 0 A) == tag (solve A))
 
--- The paper gives a separate hand argument for this stronger example.
--- These checks concern only the current program's answers.
+-- Preserve the previous program's limits and test the joint decision.
 def byShape := let B := two (.p 1); Ty.arr (.meet B (two (.arr .top .top))) B
 #guard !available byShape && !ignores byShape
 #guard resolve 0 byShape == .unsupported
 #guard resolve 1 byShape == .unsupported
+
+#guard Joint.assess byShape == some true
+
+def jointExamples (i : Nat) :=
+  (deeper i).map Joint.assess == [some false,some true,some true,some true] &&
+  Joint.assess (Joint.choice (i+1)) == some true
+
+#guard (List.range 6).all jointExamples
+#eval (List.range 6).all jointExamples
 
 end Sample

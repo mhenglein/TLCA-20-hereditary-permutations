@@ -6,3 +6,5 @@ import HP.Intermediate
 import HP.WidthSearch
 import HP.Combined
 import HP.Mixed
+import HP.Evidence
+import HP.Embed

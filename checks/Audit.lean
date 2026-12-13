@@ -381,6 +381,118 @@ end
 #print axioms HP.Uniform.available_of_positive
 #print axioms HP.Uniform.decidePositive
 
+section
+open HP.Joint HP.Decision
+example (d : Nat) : ∀ t, Closed t → Hereditary t → Has [] t (choice d) :=
+  Coverage.common_iff.mp (by_shape d)
+example (xs : List Request) (f : xs.all fits = true) (u : Tm) (h : Tree 0 u) :
+    ∃ t, Compact (budget xs) 0 t ∧
+      ∀ a ∈ xs, (Has [a.1] t a.2 ↔ Has [a.1] u a.2) := profile f h
+example (xs : List Request) (h : xs.all fits = true) :
+    covers xs = true ↔ ∀ t, Tree 0 t → ∃ a ∈ xs, Has [a.1] t a.2 := Joint.covers_iff h
+example (xs : List Request) :
+    (∀ n, probe xs n = none) ↔ ∀ t, Tree 0 t → ∃ a ∈ xs, Has [a.1] t a.2 := probes_iff
+example (D : Ty) (ys : List Ty) :
+    (∀ t, Closed t → Hereditary t → Has [] t (encode D ys)) ↔
+    ∀ u, Tree 0 u → ∃ Y ∈ ys, Has [D] u Y :=
+  Coverage.common_iff.symm.trans (encode_iff.trans goals_iff)
+example (q : Oracle) (h : ∀ D ys, q D ys = true ↔ ∀ u, Tree 0 u → ∃ Y ∈ ys, Has [D] u Y)
+    (A : Ty) : Joint.reduce q A = true ↔ ∀ t, Closed t → Hereditary t → Has [] t A :=
+  unrestricted q fun D ys => (h D ys).trans goals_iff.symm
+example (A : Ty) (g : ready fits A = true) :
+    Joint.reduce checkGoals A = true ↔ ∀ t, Closed t → Hereditary t → Has [] t A :=
+  decide_iff g
+example (A : Ty) (n : Nat) (s : Joint.covered A = true) :
+    combined n A = some true ↔ ∀ t, Closed t → Hereditary t → Has [] t A := combined_iff s
+end
+
+section
+open HP.Joint HP.Uniform HP.Decision
+private def P := Ty.p 1
+private def T := Ty.arr .top .top
+private def twoRows := [[P,P],[T,T]]
+private def grid := twoRows ++ [[P,T],[T,P]]
+private def boxesAt (rs : List (List Ty)) :=
+  boxes (fun ys => covers (goals P ys)) rs 2
+
+#guard !covers (goals P [P]) && !covers (goals P [T])
+#guard covers (goals P [P,T])
+#guard !covers []
+#guard !boxesAt twoRows
+#guard boxesAt grid
+#guard !boxesAt []
+#guard assess (choice 1) == some true
+#guard combined 0 (choice 1) == some true
+#guard assess (.arr (two P) (two P)) == some false
+#guard !fits (Need.input, P)
+#guard !ready fits (.arr (.meet (two Need.input) (two P)) (two Need.input))
+private def D := Ty.meet (.arr P .top) P
+private def X := Ty.meet (.meet (two D) (two T)) (.q 9)
+#guard !fits (X, two D)
+#guard !available (.arr X (two D))
+#guard assess (.arr X (two D)) == some true
+end
+
+#print axioms HP.Joint.by_shape
+#print axioms HP.Joint.worked
+#print axioms HP.Joint.plain_link
+#print axioms HP.Joint.transfer
+#print axioms HP.Joint.no_chain
+#print axioms HP.Joint.no_marker
+#print axioms HP.Joint.wide
+#print axioms HP.Joint.marker
+#print axioms HP.Joint.shared
+#print axioms HP.Joint.fits_limits
+#print axioms HP.Joint.profile
+#print axioms HP.Joint.succeeds_iff
+#print axioms HP.Joint.miss_iff
+#print axioms HP.Joint.miss_some
+#print axioms HP.Joint.covers_iff
+#print axioms HP.Joint.decideAlternatives
+#print axioms HP.Joint.goals_iff
+#print axioms HP.Joint.decideGoals
+#print axioms HP.Joint.finite_profile
+#print axioms HP.Joint.closed_iff
+#print axioms HP.Joint.one
+#print axioms HP.Joint.probe_none
+#print axioms HP.Joint.probe_some
+#print axioms HP.Joint.probes_iff
+#print axioms HP.Joint.refute
+#print axioms HP.Joint.SameAt.typed
+#print axioms HP.Joint.relabel
+#print axioms HP.Joint.sat_iff
+#print axioms HP.Joint.route_length
+#print axioms HP.Joint.take_route
+#print axioms HP.Joint.find_route
+#print axioms HP.Joint.all_routes
+#print axioms HP.Joint.split_partition
+#print axioms HP.Joint.boxes_local
+#print axioms HP.Joint.boxes_iff
+#print axioms HP.Joint.assemble
+#print axioms HP.Joint.every_iff
+#print axioms HP.Joint.neutral_iff
+#print axioms HP.Joint.on_columns
+#print axioms HP.Joint.decide_table
+#print axioms HP.Joint.exact_sat
+#print axioms HP.Joint.decideRows
+#print axioms HP.Joint.inspect_iff
+#print axioms HP.Joint.descend_iff
+#print axioms HP.Joint.reduce_iff
+#print axioms HP.Joint.unrestricted
+#print axioms HP.Joint.known
+#print axioms HP.Joint.decide_iff
+#print axioms HP.Joint.decideReady
+#print axioms HP.Joint.assess_ok
+#print axioms HP.Joint.assess_none
+#print axioms HP.Joint.combined_ok
+#print axioms HP.Joint.combined_total
+#print axioms HP.Joint.combined_iff
+#print axioms HP.Joint.decideCovered
+#print axioms HP.Joint.finds_failure
+#print axioms HP.Joint.common_of_covers
+#print axioms HP.Joint.covers_of_common
+#print axioms HP.Joint.encode_iff
+
 open Lean in
 run_cmd do
   let env ← getEnv
