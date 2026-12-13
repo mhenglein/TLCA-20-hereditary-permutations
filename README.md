@@ -1,75 +1,34 @@
 # TLCA 20 · Type characterization of hereditary permutations
 
-[Read the paper (PDF)](paper.pdf) · [Editable LaTeX](paper.tex) · [Offline HTML](paper.html)
+**[Read the paper (PDF)](paper.pdf)** · [Editable LaTeX](paper.tex) · [Lean proofs](HP.lean) · [Verification record](evidence/verification.json)
 
-**Lean verifies both results of Makoto Tatsuta.** No Turing machine recognizes exactly the hereditary permutations, even on closed inputs. No effective system of finite derivations can characterize them by one target type. In Tatsuta's system a closed term is a hereditary permutation exactly when it has **every** type $p_1,p_2,\ldots$.
+**Question.** Can types identify the closed lambda terms whose possibly infinite Böhm trees permute the arguments at every node?
 
-The swap $\lambda z x y.z\,y\,x$ passes every test. Replacing $y$ with another $x$ passes the first test and fails the second. The second test checks that the children use the two binders once each. [See the worked derivation](proof.md#start-with-a-swap) and [the Lean examples](HP/Worked.lean).
+**Answer.** Mariangiola Dezani-Ciancaglini posed [TLCA Problem 20](https://tlca.di.unito.it/opltlca/opltlcasu27.html). [Makoto Tatsuta](https://www.nii.ac.jp/TechReports/public_html/07-010E.pdf) proved that no effective finite proof system can do this with one type. In his system, requiring every marker $p_1,p_2,\ldots$ works. Lean verifies [both directions](HP/Characterization.lean) and the [non-enumerability obstruction](HP/Turing.lean). The negative proof uses self-quotation. [Sources and scope](sources.md) explain the formal model.
 
-[Problem 20](https://tlca.di.unito.it/opltlca/opltlcasu27.html) was submitted by Mariangiola Dezani-Ciancaglini and solved by Tatsuta. This project reconstructs the mathematics and verifies it in Lean 4. The negative proof uses self-quotation in place of Tatsuta's primitive recursive index construction. [The sources and scope](sources.md) distinguish the earlier results, this verification and the extensions on arbitrary type families and finite approximation.
+**New in this project.** Given a type, does every hereditary permutation have it? We now have a [verified decision procedure](HP/Decide.lean) for every marker-free type and a larger fragment. A failed test returns a closed finite counterexample. [The width bound](HP/Bounded.lean) is the maximum number of arrows along a path through the type.
 
-**Further result.** No family of types in this system can pick out just the finite hereditary permutations by requiring all its members. Every type shared by all the finite examples also holds for all the infinite ones. The [finite approximation proof](coverage.md) explains why.
+**Remaining gap.** [The solver](HP/Extend.lean) handles some additional types and reports `unsupported` on unresolved inputs. The full problem remains open here. [One fixed target](HP/Need.lean) requires arbitrarily large intermediate types on successful examples. This rules out bounding every proof by the target alone.
 
-## Results
+## What the solver checks
 
-| Claim | Lean entry point |
-|---|---|
-| Any single tape machine fails on some closed term | [Turing.no_recognizer](HP/Turing.lean) |
-| Neither the tree property nor its syntactically closed restriction is recursively enumerable | [Turing.not_recognizable and Turing.not_recognizable_closed](HP/Turing.lean) |
-| No effective finite proof system works, even with an existential context | [Turing.Presentation.obstruction and fixed_type](HP/Turing.lean) |
-| Both directions at each positive depth, for head evaluation and arbitrary beta reduction | [depth_iff and full_depth_iff](HP/Characterization.lean) |
-| Every depth characterizes the tree property and gives the exact closed-input theorem | [characterization, tlca_iff and on_closed](HP/Characterization.lean) |
-| A finite lambda term can pass all the tests and have an infinite tree | [infinite_all](HP/Characterization.lean) |
-| A selection of the tests suffices exactly when the selected depths are unbounded | [subfamily_iff, p_exact and powers_iff](HP/Characterization.lean) |
-| Every exact family of targets in the same system must expose unbounded markers by intersection projections | [Family.common_exact, necessary and family_iff](HP/Families.lean) |
-| One finite example agrees on all judgments through a chosen rank | [finite_representative and approximation_iff](HP/FiniteCoverage.lean) |
-| Finite and general hereditary permutations have the same common types | [common_iff, one_marker and no_family_for_fhp](HP/FiniteCoverage.lean) |
-| Rank alone cannot bound width, and arrows alone can inspect deep chains | [arity_iff and next_width](HP/FiniteCoverage.lean) and [loop_iff](HP/ArrowDepth.lean) |
+Split outer intersections. Each exposed marker is allowed. Inside arrows, $p_1$ is allowed anywhere. Deeper markers are allowed when the path to them enters an odd number of arrow domains. Lean writes $p_{i+1}$ as `Ty.p i`. See [the algorithm and its limits](paper.pdf#page=15) and [executable examples](checks/Audit.lean) and the [comparison on 1,296 types](reviews/README.md#small-search-comparison).
 
-**A smaller family.** Taking $p_1,p_2,p_4,p_8,\ldots$ works. The original family is already effective. Doubling gives a sparse generator, and every bounded selection misses a closed counterexample. This gives no finite stopping rule.
+For example, $X=\Omega\to q_0$ gives a type $X\to X$ of span two. The finite search checks at most four shapes. The swap $\lambda zxy.z\,y\,x$ refutes coverage. The search can grow very quickly.
 
-**Can we replace the markers?** The [additional theorem](families.md) tests even arbitrary families of types in the same system. Assume every closed hereditary permutation has every target in the empty context. The converse holds exactly when intersection projections alone can recover markers at unbounded depths. Burying the markers under arrows cannot suffice. This extends the selection result. It makes no priority claim.
-
-**Two conventions.** The Lean constructor `Ty.p d` means $p_{d+1}$. The property `Hereditary` concerns the Böhm tree, which can lose free variables by reduction. `TLCA` also requires closed input syntax. `FiniteHP` bounds the height of the tree.
-
-## Read the argument
-
-1. [Tree conditions, typing proofs and selections of depths](proof.md)
-2. [Substitution, expansion and head normalization](metatheory.md)
-3. [Tatsuta's negative argument and the formal diagonal proof](negative.md)
-4. [Why arbitrary type families still need the markers](families.md)
-5. [Finite approximation, the two counterexamples and the next decision problem](coverage.md)
-6. [Independent internal reviews and remaining scope](reviews/README.md)
+Two earlier deductions give context. [Every exact family](HP/Families.lean) must expose markers at unbounded depths, and powers of two suffice. [Finite approximation](HP/FiniteCoverage.lean) shows that no family of simultaneous type requirements can select only the finite permutations.
 
 ## Reproduce
 
-Use [Lean 4.33.1](lean-toolchain) with its bundled Lake, and Python 3.9 or later. The [manifest](lake-manifest.json) has no external packages. The proof library imports only Lean's Init and local modules. Run from this directory.
+Use [Lean 4.33.1](lean-toolchain) with Lake and Python 3.9 or later. The [manifest](lake-manifest.json) has no external packages. For the PDF use Tectonic 0.17.0. Run each command from the repository root.
 
 ```sh
 python3 scripts/check.py
-```
-
-The [check script](scripts/check.py) builds in a new directory inside `.work/`. It checks public statements and compares [115 exact axiom sets](checks/axioms.txt). It also checks every imported project declaration against the standard axiom allowlist. It replays every module, then runs `leanchecker --fresh` on the root module and its imported closure. This is Lean's bundled kernel replay. [The receipt](evidence/verification.json) contains the exact source hashes, toolchain revision, 33 modules and 1,559 declarations including generated ones.
-
-Both main results, the powers-of-two theorem and the finite approximation theorem depend on `propext` and `Quot.sound`. Of the 115 named results, only `subfamily_iff`, `Family.necessary`, `Family.family_iff` and `Coverage.exact_iff` also use `Classical.choice`. There are no admissions or project-defined axioms.
-
-For just the local build and statement checks use
-
-```sh
-lake build
-lake env lean checks/Audit.lean
-```
-
-## Build the paper
-
-The [editable source](paper.tex) includes its bibliography and layout. Use Tectonic 0.17.0 and Python 3.9 or later. From this directory run
-
-```sh
 python3 scripts/paper.py
 ```
 
-The [build script](scripts/paper.py) compiles only the source in a new local folder, checks the log and replaces [paper.pdf](paper.pdf). The first build may need to fetch standard TeX packages. The command runs one job with a three-minute limit.
+The first command builds in a fresh directory, runs [statement and example checks](checks/Audit.lean), compares [exact axiom sets](checks/axioms.txt) and replays the kernel including imports. The second compiles only the LaTeX source, with its bibliography included. It runs one job with a three-minute limit and may fetch standard TeX packages on first use.
 
-The separate HTML reading copy uses native MathML. Regenerate it with `python3 scripts/render.py` and Pandoc 3.11 after updating the Markdown chapters. The Lean checks do not need Pandoc or Tectonic. See [paper update requirements](PUBLISHING.md).
+[Worked examples](proof.md) · [Substitution and expansion](metatheory.md) · [Diagonal proof](negative.md) · [Families](families.md) · [Finite approximation](coverage.md) · [Internal reviews](reviews/README.md) · [Publication checklist](PUBLISHING.md)
 
-The proofs and exposition were developed with Codex. The reviews are internal. The further results carry no claim of mathematical priority.
+Codex developed the proofs and exposition. The reviews are internal. The additional results carry no claim of mathematical priority.

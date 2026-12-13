@@ -38,3 +38,9 @@ The proofs and notes here were developed locally by Codex with separate internal
 The [additional family theorem](families.md) is separate from the proofs attributed to Tatsuta. It allows any set of target types in the original system and studies the markers reachable by intersection projections. We checked the report and searched for discussions of necessary marker types, unbounded families, arrow targets and intersection types for hereditary permutators. We did not find this criterion in the sources reviewed. We make no claim of priority or of a result for other assignment systems, extra subtyping rules or infinite derivations.
 
 The [finite approximation and arrow examples](coverage.md) are further deductions in the same assignment system. We also searched for related rank bounds, finite approximants, common types of finite hereditary permutations and type characterizations of infinite permutations. The finite-depth schemes in Tatsuta and Vial are important background. The uniform statement here concerns agreement on *all* types up to a given rank, including negative judgments. The bounded search gives no basis for claiming priority.
+
+## Width and the coverage problem
+
+The coverage question fixes one type and quantifies over all closed hereditary permutations. Tatsuta's original characterization fixes a term and quantifies over the markers. These questions have different inputs.
+
+[Sections 14–17](paper.pdf#page=15) give the project's span bound, search, first-marker lemma and necessary witness sizes for the second marker. The program uses the original finite rules. It does not use a subtyping rule, a change of calculus or an infinite derivation. We searched for decision procedures for common types of hereditary permutations, including finite permutations and intersection type checking. We make no priority claim. The search cost recurrence is a mathematical count of choices, separate from the Lean proof of exhaustiveness.

@@ -43,3 +43,24 @@ The mathematical reviewer and the Lean reviewer independently checked the finite
 The uniform rank argument controls all judgments up to the chosen rank, including failures. The proof neither bounds the number of children nor establishes a minimal depth for each type. The necessity theorem for recognizing only the finite permutations quantifies over arbitrary sets of targets. Some intermediate lemmas allow open inputs, but their finite representatives are always closed. The comparison of the two classes uses the original closed-input convention.
 
 See [the full argument](../coverage.md), [finite representatives](../HP/FiniteCoverage.lean) and [the arrow examples](../HP/ArrowDepth.lean).
+
+## Width and decision procedure
+
+The mathematical review checked the span induction, the first-marker row lemma and the finite criterion. The Lean review checked the traversal of permutations and child products and the proof for the [checker](../HP/Checker.lean). Its input theorem concerns the compact representatives used by the search. It does not cover all lambda terms.
+
+The first-marker bound uses the old head variable. The mathematical review also checked the [second-marker obstruction](../HP/Need.lean). The lower bound quantifies over witnesses used in a complete typing of the displayed body. It does not quantify over isolated pairs of related types.
+
+The initial dependency audit found classical choice in a library argument about deleting a label and in proofs of impossible cases. [Direct list arguments](../HP/Enumerate.lean) and explicit contradictions removed it. Of the 50 added [named checks](../checks/axioms.txt), only `family_decision` uses choice, through the earlier theorem about unbounded families.
+
+The [solver](../HP/Extend.lean) distinguishes a finite counterexample from a type it cannot settle. Its unrestricted soundness and its completeness on the supported fragment have separate proofs. The full decision question remains open in this project.
+
+## Small search comparison
+
+Run `lake build` followed by `lake env lean checks/Samples.lean`. This separate [regression test](../checks/Samples.lean) constructs four atoms, all 16 arrows and all 16 intersections between the atoms. It then checks the 1,296 distinct arrows between members of this pool of 36 types.
+
+| Method | Yes | Counterexample | Unsupported |
+|---|---:|---:|---:|
+| Fragment classifier | 67 | 701 | 528 |
+| Solver with additional tests | 76 | 1,220 | 0 |
+
+On every supported type, the two programs agreed with each other and with explicitly listing the shapes and using the same component checker. The explicit enumeration and the visitor share the permutation routine. These tests supplement the proof. They do not establish correctness independently or predict behavior on larger types. The sample only reaches span two. The test also checks an unsupported type of span three.

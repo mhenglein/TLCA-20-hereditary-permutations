@@ -68,6 +68,28 @@ So arbitrary arrow types can detect failures deep in a chain. Here $T_j$ has ran
 
 ## Recommended next research step
 
-**Look for a finite counterexample bound for one given type.** Start with targets made from arrows, intersections, result tags and $\Omega$, excluding nested markers. Try the earlier [weight bound](HP/Width.lean) plus one for width, together with the new height bound. The proof must show that wider nodes can be replaced without masking failure of the typing. Then prove that the resulting finite normal forms have decidable typing. A separate argument will be needed for markers inside arrows because the introduction rule can choose related types of arbitrary width.
+**The width question is now settled for a fragment.** [Theorem 9](paper.pdf#page=15) bounds width by the maximum number of arrows on a type path. The height bound is one more than this number. [Theorem 10](paper.pdf#page=17) uses these bounds to decide coverage whenever the outer intersections split into markers and types satisfying the polarity condition. Result tags and the universal type are included.
 
-A successful result would yield a decision procedure for whether one type holds for all HP. That is different from deciding whether an arbitrary input term is HP, which the original obstruction rules out. It would also make no decision claim about checking all members of an arbitrary infinite family.
+### Using the checker
+
+Run `lake build`. To try your own types, save this example to a local file and run `lake env lean` on that file.
+
+```lean
+import HP
+open HP HP.Decision
+
+#eval solve (.arr .top .top)
+#eval classify (Coverage.window 1)
+#eval solve (.arr (.p 1) (.p 1))
+#eval solve (let X := Ty.arr (.p 1) (.arr .top .top); .arr X X)
+```
+
+The first answer is `yes`. The next two are `no` with a closed term, and the last is `unsupported`. The [executable checks](checks/Audit.lean) lock these outcomes. In Lean, `Ty.p 1` means mathematical $p_2$.
+
+- [classify](HP/Decide.lean) uses the proved fragment directly. At $X_1\to X_1$ it finds the swap. Every negative result is a closed finite hereditary permutation that fails the target.
+- [solve](HP/Extend.lean) also runs tests valid on arbitrary types. It can return a different counterexample. For example, it can reject an entire intersection from one failed conjunct even if another is unsupported.
+- [decideCoverage](HP/Decide.lean) gives a Lean `Decidable` value for the quantified proposition given a proof that the target is supported. [decideMarkerFree](HP/Decide.lean) takes the simpler marker-free premise.
+
+### What remains open here
+
+The [second-marker example](HP/Need.lean) shows that one fixed type can require intermediate witnesses of arbitrarily large span. A possible next step is to bound the witnesses using the finite input tree as well as its target. The size of a failing tree is a separate question. The decision theorem does not recognize arbitrary input terms or decide the universal condition for every infinite family.
