@@ -2125,10 +2125,11 @@ In particular \term{Joint.covers} requires the sign conditions of
 \cref{thm:16} for its positive guarantee. The test \term{Joint.assess}
 returns \term{none} when the tables fail that check.
 \term{Joint.combined} first tries \term{Uniform.resolve} at a supplied
-width and then \term{Joint.assess} if necessary. The separate command
-\term{lake env lean checks/Samples.lean} compares both unrestricted
-decisions with the older algorithm on 1,296 targets it settles.
-These comparisons do not enter the proofs.
+width and then \term{Joint.assess} if necessary. For the separate
+tests run \term{lake build} in the checkout, since the audit builds in
+a temporary directory. Then \term{lake env lean checks/Samples.lean}
+compares both decisions with the older algorithm on 1,296 targets
+it settles. These comparisons do not enter the proofs.
 
 \subsection{Guide to the formal declarations}\label{sec:map}
 

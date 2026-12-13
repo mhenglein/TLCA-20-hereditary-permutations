@@ -14,6 +14,8 @@
 
 ## Try the checker
 
+Run `lake build` in the repository root. Save the example as `Example.lean` there and run `lake env lean Example.lean`.
+
 ```lean
 import HP
 open HP HP.Deep.Trio
@@ -36,11 +38,14 @@ Use [Lean 4.33.1](lean-toolchain) with Lake and Python 3.9 or later. The [manife
 
 ```sh
 python3 scripts/check.py
+lake build
 lake env lean checks/Samples.lean
 python3 scripts/paper.py
 ```
 
-The first command builds in a fresh directory, runs [statement and example checks](checks/Audit.lean), compares [exact axiom sets](checks/axioms.txt) and replays the kernel including imports. The second compares the two unrestricted algorithms on 1,296 targets. The third builds the PDF and ZIP from the self-contained LaTeX source. The ZIP includes the standalone command in `BUILD.txt`. It runs one job with a three-minute limit and may fetch standard TeX packages on first use.
+`scripts/check.py` builds in a temporary directory, runs [statement and example checks](checks/Audit.lean), compares [exact axiom sets](checks/axioms.txt) and replays the kernel including imports. `lake build` prepares the local imports for the [sample comparison](checks/Samples.lean) of the two unrestricted algorithms on 1,296 targets.
+
+`scripts/paper.py` builds the PDF and ZIP in one job with a three-minute limit. It may fetch standard TeX packages on first use. The ZIP includes the standalone command in `BUILD.txt`.
 
 [Worked examples](proof.md) · [Substitution and expansion](metatheory.md) · [Diagonal proof](negative.md) · [Families](families.md) · [Finite approximation](coverage.md) · [Internal reviews](reviews/README.md) · [Publication checklist](PUBLISHING.md)
 
