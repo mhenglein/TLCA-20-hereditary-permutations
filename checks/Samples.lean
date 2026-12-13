@@ -83,4 +83,13 @@ def jointExamples (i : Nat) :=
 #guard (List.range 6).all jointExamples
 #eval (List.range 6).all jointExamples
 
+-- Compare the two unrestricted algorithms with the earlier decision
+-- on the complete test pool. Compare both verdicts.
+def compareAll (A : Ty) : Bool :=
+  let yes := solve A == .yes
+  Deep.viaChildren A == yes && (Deep.counterexample A).isNone == yes
+
+#guard targets.all compareAll
+#eval targets.all compareAll
+
 end Sample

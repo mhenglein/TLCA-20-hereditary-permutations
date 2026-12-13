@@ -493,6 +493,117 @@ end
 #print axioms HP.Joint.covers_of_common
 #print axioms HP.Joint.encode_iff
 
+-- The width/depth bound has no sign or marker-index restriction.
+section
+open HP.Tm HP.Fixed HP.Decision
+example (R : List Joint.Request) : Deep.covers R = true ↔
+    ∀ u, Tree 0 u → ∃ a ∈ R, Has [a.1] u a.2 := Deep.covers_iff
+example (D : Ty) (S : List Ty) : Deep.covers (Joint.goals D S) = true ↔
+    ∀ u, Tree 0 u → ∃ Y ∈ S, Has [D] u Y := Deep.one_child
+example (A : Ty) : Deep.counterexample A = none ↔
+    ∀ t, Closed t → Hereditary t → Has [] t A := Deep.counterexample_iff
+example (A : Ty) : Deep.viaChildren A = true ↔
+    ∀ t, Closed t → Hereditary t → Has [] t A := Deep.viaChildren_iff
+example (A : Ty) (t : Tm) (h : Deep.counterexample A = some t) :
+    (Closed t ∧ FiniteHP t ∧ ¬ Has [] t A) ∧ Normal t ∧
+    ∃ u, t = lam u ∧ TreeAt (span A) (span A) 0 u := Deep.counterexample_some h
+example (A : Ty) : (∀ t, Closed t → Hereditary t → Has [] t A) ↔
+    ∀ u, TreeAt (span A) (span A) 0 u → Has [] (lam u) A := Deep.width_iff
+example (A : Ty) : Decidable (∀ t, Closed t → Hereditary t → Has [] t A) :=
+  Deep.decideCoverage A
+example (A : Ty) : Family.Common A ↔
+    ∀ t, Has [] t (.p (Deep.depthBound A - 1)) → Has [] t A := Deep.smaller_marker
+example (k : Nat) : span (Coverage.window k) = k+1 ∧ Coverage.rank (Coverage.window k) = 2 ∧
+    (∀ d u, TreeAt k d 0 u → Has [] (lam u) (Coverage.window k)) ∧
+    TreeAt (k+1) 1 0 (cap 0 (k+1)) ∧ ¬ Has [] (lam (cap 0 (k+1))) (Coverage.window k) :=
+  Deep.sharp k
+
+open HP.Deep.Trio
+#guard !Joint.fits (Deep.Trio.D, .p 1)
+#guard Joint.assess (Joint.encode Deep.Trio.D (demands 1)) == none
+#guard Deep.viaChildren (Joint.encode Deep.Trio.D (demands 1))
+#guard Deep.covers (Joint.goals Deep.Trio.D (demands 1))
+#guard !Deep.covers (Joint.goals Deep.Trio.D [W,R])
+#guard !Deep.covers (Joint.goals Deep.Trio.D [W,.p 1])
+#guard !Deep.covers (Joint.goals Deep.Trio.D [.p 1,R])
+#guard !Deep.covers []
+#guard Deep.counterexample Need.goal == some (lam (cap 0 3))
+#guard Deep.counterexample (Coverage.window 3) == some (lam (cap 0 4))
+#guard Deep.counterexample (.meet .top (.p 47)) == none
+#guard Deep.counterexample (.q 9) == some (lam (var 0))
+end
+
+#print axioms HP.Deep.spend_row
+#print axioms HP.Deep.chain_parts
+#print axioms HP.Deep.distinct_range
+#print axioms HP.Deep.fit_row
+#print axioms HP.Deep.row_component
+#print axioms HP.Deep.peel_lams
+#print axioms HP.Deep.row_marker
+#print axioms HP.Deep.clash
+#print axioms HP.Deep.Follow.mono
+#print axioms HP.Deep.Follow.fixed
+#print axioms HP.Deep.Follow.tags
+#print axioms HP.Deep.Tune.fixed
+#print axioms HP.Deep.Tune.tags
+#print axioms HP.Deep.retune
+#print axioms HP.Deep.Adapt.fixed
+#print axioms HP.Deep.Track.fixed
+#print axioms HP.Deep.Track.arr
+#print axioms HP.Deep.Track.part
+#print axioms HP.Deep.Tune.deep
+#print axioms HP.Deep.row_chain
+#print axioms HP.Deep.row_track
+#print axioms HP.Deep.demand
+#print axioms HP.Deep.Spine.part
+#print axioms HP.Deep.Spine.finish
+#print axioms HP.Deep.Basis.bound
+#print axioms HP.Deep.scan_ok
+#print axioms HP.Deep.order_tail
+#print axioms HP.Deep.Children.change
+#print axioms HP.Deep.chooseChildren
+#print axioms HP.Deep.Slots.push
+#print axioms HP.Deep.Children.apply
+#print axioms HP.Deep.walk
+#print axioms HP.Deep.wide_small
+#print axioms HP.Deep.wide_large
+#print axioms HP.Deep.restore_markers
+#print axioms HP.Deep.split_head
+#print axioms HP.Deep.keep_head
+#print axioms HP.Deep.retain
+#print axioms HP.Deep.restore
+#print axioms HP.Deep.compress
+#print axioms HP.Deep.root
+#print axioms HP.Deep.together
+#print axioms HP.Deep.cap_iff
+#print axioms HP.Deep.capAnswers_iff
+#print axioms HP.Deep.checkList_iff
+#print axioms HP.Deep.miss_iff
+#print axioms HP.Deep.miss_some
+#print axioms HP.Deep.covers_iff
+#print axioms HP.Deep.decideAlternatives
+#print axioms HP.Deep.one_child
+#print axioms HP.Deep.viaChildren_iff
+#print axioms HP.Deep.prefix_repr
+#print axioms HP.Deep.representative
+#print axioms HP.Deep.capTest_iff
+#print axioms HP.Deep.checkRoot_iff
+#print axioms HP.Deep.counterexample_iff
+#print axioms HP.Deep.counterexample_some
+#print axioms HP.Deep.width_iff
+#print axioms HP.Deep.decideCoverage
+#print axioms HP.Deep.exposed_le
+#print axioms HP.Deep.suffices_depth
+#print axioms HP.Deep.smaller_marker
+#print axioms HP.Deep.window_all
+#print axioms HP.Deep.sharp
+#print axioms HP.Deep.Trio.outside
+#print axioms HP.Deep.Trio.three
+#print axioms HP.Deep.Trio.need_R
+#print axioms HP.Deep.Trio.need_W
+#print axioms HP.Deep.Trio.need_marker
+#print axioms HP.Deep.Trio.encoded
+
 open Lean in
 run_cmd do
   let env ← getEnv

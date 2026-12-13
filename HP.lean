@@ -8,3 +8,5 @@ import HP.Combined
 import HP.Mixed
 import HP.Evidence
 import HP.Embed
+import HP.Sharp
+import HP.Trio
