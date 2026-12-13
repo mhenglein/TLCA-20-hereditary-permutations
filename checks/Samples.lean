@@ -1,0 +1,50 @@
+import HP
+open HP HP.Decision HP.Tm
+
+/-! Finite regression checks. These are additional tests, separate from
+    the kernel proof of correctness. Fully materialize the small trees
+    so we can compare the streaming search to an exhaustive pass. -/
+namespace Sample
+
+def tuples (sets : List (List Tm)) : List (List Tm) :=
+  sets.foldr (fun xs yss => xs.flatMap fun x => yss.map (List.cons x)) [[]]
+
+def samples : Nat → Nat → List Tm
+  | 0, i => [var i]
+  | n+1, i => cap i (n+1) :: ((List.range (n+1)).flatMap fun m =>
+      (orders m (List.range m)).flatMap fun xs =>
+        (tuples (xs.map (samples n))).map (branch i m))
+
+-- 4 atoms, 16 one-arrow types, 16 intersections, then every arrow
+-- between two members of this 36-element set.
+def atoms : List Ty := [.top,.q 0,.p 0,.p 1]
+def pool := atoms ++ atoms.flatMap fun x =>
+  (atoms.map (Ty.arr x)) ++ (atoms.map (Ty.meet x))
+def targets := pool.flatMap fun x => pool.map (Ty.arr x)
+def expected (A : Ty) := (samples (span A) 0).all (fun u => root u A)
+def tag : Answer → Nat
+  | .yes => 1
+  | .no _ => 2
+  | .unsupported => 3
+def counts (f : Ty → Answer) := ([1,2,3] : List Nat).map fun c =>
+  (targets.filter (fun A => tag (f A) == c)).length
+def agrees (A : Ty) : Bool :=
+  if supported A then tag (solve A) == tag (classify A) &&
+    (expected A == (classify A == .yes))
+  else classify A == .unsupported
+
+-- Counts are in the order yes, no, unsupported.
+#guard targets.eraseDups.length == 1296
+#guard counts classify == [67,701,528]
+#guard counts solve == [76,1220,0]
+#guard targets.all agrees
+#guard solve (let X := Ty.arr (.p 1) (.arr .top .top); .arr X X) == .unsupported
+#eval (List.range 4).map fun n => (samples n 0).length
+#eval (List.range 4).all fun n => (samples n 0).all fun t =>
+  walk n 0 (fun u => if t == u then some u else none) == some t
+#eval targets.length
+#eval counts classify
+#eval counts solve
+#eval targets.all agrees
+
+end Sample

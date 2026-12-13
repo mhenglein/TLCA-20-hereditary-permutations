@@ -173,6 +173,90 @@ end
 #print axioms HP.ArrowDepth.loop_iff
 #print axioms HP.ArrowDepth.all_arrows_miss
 
+-- A counterexample is returned as a term. An unsupported input is separate.
+section
+open HP.Decision HP.Tm HP.Ty
+example (A : Ty) (s : MarkerFree A) :
+    (∀ t, Closed t → Hereditary t → Has [] t A) ↔
+      ∀ u, Compact (span A) 0 u → Has [] (lam u) A := markerFree_width s
+example (A : Ty) (s : supported A = true) :
+    solve A = .yes ↔ ∀ t, Closed t → Hereditary t → Has [] t A := solve_complete s
+example (A : Ty) (t : Tm) (h : solve A = .no t) :
+    Closed t ∧ FiniteHP t ∧ ¬ Has [] t A := solve_no h
+example (A : Ty) (h : solve A = .yes) :
+    ∀ t, Closed t → Hereditary t → Has [] t A := solve_yes h
+example (A : Ty) (s : MarkerFree A) :
+    Decidable (∀ t, Closed t → Hereditary t → Has [] t A) := decideMarkerFree A s
+example (r : Nat) :
+    Closed (Need.term r) ∧ FiniteHP (Need.term r) ∧ Has [] (Need.term r) Need.goal ∧
+    ∀ Y Z, Rel 2 Y Z → Has [Y,Need.input] (lam (Need.body r)) Z → r < span Z :=
+  Need.unbounded r
+
+-- Exercise the actual programs on successes, failures, and the boundary.
+#guard classify (.arr .top .top) == .yes
+#guard classify (Coverage.window 1) == .no (lam (cap 0 2))
+#guard solve (.meet (.p 10) (.arr (.p 7) .top)) == .yes
+#guard supported (.arr (.arr (.p 0) .top) .top)
+#guard !(supported (.arr (.arr (.p 1) .top) .top))
+#guard (analyse (cap 0 2) [row 0 2]).test (.p 0)
+#guard !((analyse (cap 0 2) [row 0 1]).test (.p 0))
+#guard solve Need.goal == .no Decision.identity
+#guard solve (.arr (.arr (.p 1) .top) .top) == .yes
+#guard solve (.arr (.p 1) (.p 1)) == .no (tooWide (.p 1) (.p 1))
+#guard solve (let X := Ty.arr (.p 1) (.arr .top .top); .arr X X) == .unsupported
+end
+
+#print axioms HP.Decision.safe_iff
+#print axioms HP.Decision.MarkerFree.safe
+#print axioms HP.Decision.Safe.allows
+#print axioms HP.Decision.row_link
+#print axioms HP.Decision.link_row
+#print axioms HP.Decision.spine_bound
+#print axioms HP.Decision.old_row
+#print axioms HP.Decision.first_choices
+#print axioms HP.Decision.first_bound
+#print axioms HP.Decision.neutral
+#print axioms HP.Decision.overflow
+#print axioms HP.Decision.carry_first
+#print axioms HP.Decision.block
+#print axioms HP.Decision.compress
+#print axioms HP.Decision.bounded
+#print axioms HP.Decision.Compact.valid
+#print axioms HP.Decision.common_bounded
+#print axioms HP.Decision.markerFree_width
+#print axioms HP.Decision.orders_iff
+#print axioms HP.Decision.product_ok
+#print axioms HP.Decision.walk_ok
+#print axioms HP.Decision.probe_none
+#print axioms HP.Decision.probe_some
+#print axioms HP.Decision.find_none
+#print axioms HP.Decision.find_some
+#print axioms HP.Decision.synth_var
+#print axioms HP.Decision.synth_app
+#print axioms HP.Decision.intro_exact
+#print axioms HP.Decision.compact_check
+#print axioms HP.Decision.sample_exact
+#print axioms HP.Decision.checker_ok
+#print axioms HP.Decision.yes_iff
+#print axioms HP.Decision.no_sound
+#print axioms HP.Decision.unsupported_iff
+#print axioms HP.Decision.markerFree_iff
+#print axioms HP.Decision.decideCoverage
+#print axioms HP.Decision.decideMarkerFree
+#print axioms HP.Decision.family_decision
+#print axioms HP.Decision.Need.typed
+#print axioms HP.Decision.Need.finite
+#print axioms HP.Decision.Need.necessary
+#print axioms HP.Decision.Need.unbounded
+#print axioms HP.Decision.endless_iff
+#print axioms HP.Decision.identity_iff
+#print axioms HP.Decision.identity_only
+#print axioms HP.Decision.wide_failure
+#print axioms HP.Decision.solve_correct
+#print axioms HP.Decision.solve_yes
+#print axioms HP.Decision.solve_no
+#print axioms HP.Decision.solve_complete
+
 open Lean in
 run_cmd do
   let env ← getEnv
