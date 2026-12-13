@@ -99,3 +99,5 @@ A separate Lean review traced the reindexing, empty cases, shared arrow choice, 
 ## Article and reproducibility checks
 
 The article keeps the previous 15 numbered results, all eight references and the public PDF path. The new proofs are in Sections 9.4–12. All declaration links now appear in the verification appendix. The conversion retained the earlier inline mathematics, with an automatic end-of-proof symbol and a realigned span display. We inspected all 28 pages and checked the standalone source package against the PDF. These are internal reviews.
+
+The independent article review found all 121 earlier declaration links in the appendix alongside 30 new ones. We narrowed the introduction to the finite-table presentation used by the proof, identified the project on the title page and retained the existing credit and disclosure in Section 13.

@@ -4,7 +4,7 @@
 
 **Question.** Can types identify the closed lambda terms whose possibly infinite Böhm trees permute the arguments at every node?
 
-**Answer.** Mariangiola Dezani-Ciancaglini posed [TLCA Problem 20](https://tlca.di.unito.it/opltlca/opltlcasu27.html). [Makoto Tatsuta](https://www.nii.ac.jp/TechReports/public_html/07-010E.pdf) proved that no effective finite proof system can do this with one type. In his system, requiring every marker $p_1,p_2,\ldots$ works. Lean verifies [both directions](HP/Characterization.lean) and the [non-enumerability obstruction](HP/Turing.lean). The negative proof uses self-quotation. [Sources and scope](sources.md) explain the formal model.
+**Answer.** Mariangiola Dezani-Ciancaglini posed [TLCA Problem 20](https://tlca.di.unito.it/opltlca/opltlcasu27.html). [Makoto Tatsuta](https://www.nii.ac.jp/TechReports/public_html/07-010E.pdf) proved that hereditary permutations are not recursively enumerable. This rules out recognition by one type in any system of finite derivations with the effective presentation formalized here. In his system, requiring every marker $p_1,p_2,\ldots$ works. Lean verifies [both directions](HP/Characterization.lean) and the [non-enumerability obstruction](HP/Turing.lean). The negative proof uses self-quotation. [Sources and scope](sources.md) explain the formal model.
 
 **What is new here.** We [proved the worked example](HP/Shape.lean) for every marker depth. We also [reduced coverage of an arbitrary type](HP/Reduction.lean) to one question. Given a declaration and a finite list of demands, does every possible child meet at least one demand? The successful demand can depend on the child. [The converse](HP/Embed.lean) encodes each such list as a single type.
 

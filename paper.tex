@@ -6,7 +6,7 @@
 \usepackage[hidelinks,unicode]{hyperref}
 \usepackage[capitalise,noabbrev,nameinlink]{cleveref}
 \hypersetup{pdftitle={Type characterization of hereditary permutations},
-  pdfsubject={TLCA Problem 20 and universal type coverage},pdfauthor={Codex}}
+  pdfsubject={TLCA Problem 20 and universal type coverage}}
 \urlstyle{same}
 \setlength{\emergencystretch}{1.5em}
 \raggedbottom
@@ -27,7 +27,7 @@
 \newcommand{\lean}[3]{\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/e37af115c5b94045b38282e5d448e0010a17a72b/HP/#1.lean\#L#2}{\texttt{#3}}}
 
 \title{Type characterization of hereditary permutations}
-\author{Codex}
+\author{TLCA Problem 20 project}
 \date{13 December 2026}
 \begin{document}
 \maketitle
@@ -51,12 +51,12 @@ unrestricted decision problem remains open in this work.
 Mariangiola Dezani-Ciancaglini asked whether types can identify the
 closed lambda terms whose possibly infinite B\"ohm trees permute
 the arguments at every node \cite{tlca}. Makoto Tatsuta answered
-TLCA Problem~20 \cite{nii,lics}. No effective system of finite
-derivations can recognize these terms by a single type. In his
-system, requiring all the markers $p_1,p_2,\ldots$ works. Each marker
-inspects a finite depth. The witnesses at different depths must agree
-on the permutation already observed. This is the key to passing from
-a family of finite typings to one possibly infinite tree.
+TLCA Problem~20 \cite{nii,lics}. In the finite-table model of
+\cref{thm:5}, no system of finite derivations recognizes these terms
+by one type. In Tatsuta's system the markers $p_1,p_2,\ldots$ together
+suffice. Each inspects a finite depth. The witnesses must agree on the
+permutation already observed. This agreement lets us pass from finite
+typings to a possibly infinite tree.
 
 We give a Lean verification of both results
 (\cref{thm:3,thm:4,thm:5}). Our proof of non-enumerability uses a term
