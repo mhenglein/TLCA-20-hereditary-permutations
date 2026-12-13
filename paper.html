@@ -17,7 +17,7 @@ li:target,li:has(:target){background:#eaf6f1}
 <body id="contents">
 <small>TLCA 20 · Reading guide</small>
 <h1>Type characterization of hereditary permutations</h1>
-<p><a href="paper.pdf">Read the complete paper (PDF)</a> · <a href="paper.tex">Editable LaTeX</a> · <a href="HP.lean">Lean proofs</a></p>
+<p><a href="paper.pdf">Read the complete paper (PDF)</a> · <a href="paper.tex">Editable LaTeX</a> · <a href="paper-source.zip">Source ZIP</a> · <a href="HP.lean">Lean proofs</a></p>
 <p>The PDF contains the current paper. Each section below also links to supporting notes or code.</p>
 <ul>
 <li id="overview">
@@ -41,7 +41,7 @@ li:target,li:has(:target){background:#eaf6f1}
 <span id="forward"></span>
 <span id="backward"></span>
 <span id="exposing-a-head"></span>
-<a href="paper.pdf#page=4">Subject reduction and expansion</a> · <a href="metatheory.md">Notes</a></li>
+<a href="paper.pdf#page=3">Subject reduction and expansion</a> · <a href="metatheory.md">Notes</a></li>
 <li id="negative">
 <span id="why-effective-finite-derivations-cannot-characterize-all-hereditary-permutations"></span>
 <span id="the-exact-claim"></span>
@@ -52,7 +52,7 @@ li:target,li:has(:target){background:#eaf6f1}
 <span id="make-the-input-its-own-code"></span>
 <span id="from-inference-rules-to-a-finite-witness-verifier"></span>
 <span id="removing-the-local-program-assumption"></span>
-<a href="paper.pdf#page=7">Non-enumerability and proof search</a> · <a href="negative.md">Notes</a></li>
+<a href="paper.pdf#page=6">Non-enumerability and proof search</a> · <a href="negative.md">Notes</a></li>
 <li id="families">
 <span id="can-another-type-family-avoid-the-markers"></span>
 <span id="what-counts-as-an-exposed-marker"></span>
@@ -62,7 +62,7 @@ li:target,li:has(:target){background:#eaf6f1}
 <span id="transferring-the-terminal-typing"></span>
 <span id="transferring-one-unary-node"></span>
 <span id="finishing-the-necessity-proof"></span>
-<a href="paper.pdf#page=10">Families of types</a> · <a href="families.md">Notes</a></li>
+<a href="paper.pdf#page=8">Families of types</a> · <a href="families.md">Notes</a></li>
 <li id="coverage">
 <span id="how-much-of-a-hereditary-permutation-can-a-type-see"></span>
 <span id="the-main-result"></span>
@@ -71,21 +71,25 @@ li:target,li:has(:target){background:#eaf6f1}
 <span id="low-rank-can-count-many-children"></span>
 <span id="arrows-alone-can-inspect-arbitrary-depth"></span>
 <span id="recommended-next-research-step"></span>
-<a href="paper.pdf#page=12">Finite approximation</a> · <a href="coverage.md">Notes</a></li>
-<li><a href="paper.pdf#page=15">Width and compression</a> · <a href="HP/Bounded.lean">Proof</a></li>
-<li><a href="paper.pdf#page=17">Coverage algorithm</a> · <a href="HP/Extend.lean">Solver</a></li>
-<li><a href="paper.pdf#page=18">Necessary witness sizes</a> · <a href="HP/Need.lean">Example</a></li>
-<li><a href="paper.pdf#page=19">Intermediate types</a> · <a href="HP/Intermediate.lean">Proof</a></li>
-<li><a href="paper.pdf#page=20">Thinning marker witnesses</a> · <a href="HP/Short.lean">Proof</a></li>
-<li><a href="paper.pdf#page=21">Normal term checking</a> · <a href="HP/FixedDecision.lean">Checker</a></li>
-<li><a href="paper.pdf#page=22">Search at each width</a> · <a href="HP/WidthSearch.lean">Algorithm</a></li>
-<li><a href="paper.pdf#page=23">Positive intersections</a> · <a href="HP/Positive.lean">Decision</a></li>
-<li><a href="paper.pdf#page=24">Independent child tests</a> · <a href="HP/Uniform.lean">Proof</a></li>
-<li><a href="paper.pdf#page=25">Mixed occurrences</a> · <a href="HP/Mixed.lean">Example</a></li>
+<a href="paper.pdf#page=10">Finite approximation</a> · <a href="coverage.md">Notes</a></li>
+<li><a href="paper.pdf#page=12">Width and compression</a> · <a href="HP/Bounded.lean">Proof</a></li>
+<li><a href="paper.pdf#page=14">Coverage algorithm</a> · <a href="HP/Extend.lean">Solver</a></li>
+<li><a href="paper.pdf#page=15">Necessary witness sizes</a> · <a href="HP/Need.lean">Example</a></li>
+<li><a href="paper.pdf#page=15">Intermediate types</a> · <a href="HP/Intermediate.lean">Proof</a></li>
+<li><a href="paper.pdf#page=16">Thinning marker witnesses</a> · <a href="HP/Short.lean">Proof</a></li>
+<li><a href="paper.pdf#page=17">Normal term checking</a> · <a href="HP/FixedDecision.lean">Checker</a></li>
+<li><a href="paper.pdf#page=18">Search at each width</a> · <a href="HP/WidthSearch.lean">Algorithm</a></li>
+<li><a href="paper.pdf#page=19">Positive intersections</a> · <a href="HP/Positive.lean">Decision</a></li>
+<li><a href="paper.pdf#page=20">Independent child tests</a> · <a href="HP/Uniform.lean">Proof</a></li>
+<li><a href="paper.pdf#page=20">Mixed occurrences</a> · <a href="HP/Mixed.lean">Example</a></li>
+<li><a href="paper.pdf#page=21">A choice that depends on one child</a> · <a href="HP/Shape.lean">Example</a></li>
+<li><a href="paper.pdf#page=22">Simultaneous compression</a> · <a href="HP/Alternatives.lean">Decision</a></li>
+<li><a href="paper.pdf#page=23">One choice for several siblings</a> · <a href="HP/Boxes.lean">Proof</a></li>
+<li><a href="paper.pdf#page=24">The two reductions</a> · <a href="HP/Reduction.lean">Forward</a> · <a href="HP/Embed.lean">Reverse</a></li>
 <li id="checks">
 <span id="reproduce-the-checks"></span>
 <span id="build-the-paper"></span>
-<a href="paper.pdf#page=26">Reproducing the results</a> · <a href="README.md#reproduce">Notes</a></li>
+<a href="paper.pdf#page=25">Reproducing the results</a> · <a href="README.md#reproduce">Notes</a></li>
 <li id="reviews">
 <span id="internal-review-record"></span>
 <span id="mathematical-review"></span>
@@ -93,14 +97,14 @@ li:target,li:has(:target){background:#eaf6f1}
 <span id="second-pass"></span>
 <span id="additional-review-of-arbitrary-type-families"></span>
 <span id="finite-approximation-and-examples"></span>
-<a href="paper.pdf#page=27">Reviews</a> · <a href="reviews/README.md">Notes</a></li>
+<a href="paper.pdf#page=25">Reviews</a> · <a href="reviews/README.md">Notes</a></li>
 <li id="sources">
 <span id="sources-and-scope"></span>
 <span id="the-question-and-solution"></span>
 <span id="related-work"></span>
 <span id="search-for-a-prior-formalization"></span>
 <span id="further-question-about-arbitrary-targets"></span>
-<a href="paper.pdf#page=27">Sources and scope</a> · <a href="sources.md">Notes</a></li>
+<a href="paper.pdf#page=25">Sources and scope</a> · <a href="sources.md">Notes</a></li>
 </ul>
 </body>
 </html>

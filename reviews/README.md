@@ -84,4 +84,18 @@ The [arbitrary-argument test](../HP/Ignore.lean) is sufficient for coverage and 
 
 The [regression test](../checks/Samples.lean) checked the combined solver against the previous solver on all 1,296 earlier types. The answer classes matched. It also compared four shapes at each of six markers, from $p_2$ through $p_7$. The earlier solver left all 24 unresolved. At general search budget zero the combined solver accepted 12, refuted six and left six unresolved. These are targeted examples, not a performance sample.
 
-The full audit checks 58 modules and 2,705 declarations. All 29 new named results avoid classical choice. The [exact list](../checks/axioms.txt) now has 229 entries.
+At that checkpoint the audit covered 58 modules and 2,705 declarations. All 29 additional named results avoided classical choice. There were 229 named checks.
+
+## Joint coverage and the two reductions
+
+The mathematical review checked [the example](../HP/Shape.lean), simultaneous preservation for all four sign conditions, the child-to-parent step and the reverse encoding. One representative must work for every request on a given child. The budget depends on the list. We clarified the transfer from finite normal children back to infinite trees and the distinction between a bound on witnesses and a bound on failures.
+
+A separate Lean review traced the reindexing, empty cases, shared arrow choice, binder orders and oracle hypotheses. It identified stale verification evidence and classical dependencies in a draft. We replaced the relevant arithmetic simplifications with direct inequalities and constructor arguments. The fresh replay supersedes the draft evidence. Every one of the 59 added named checks uses at most `propext` and `Quot.sound`. Five earlier family results still use `Classical.choice`.
+
+[The audit](../checks/Audit.lean) checks the exact quantifiers for the list decision and the full reduction. [The samples](../checks/Samples.lean) still pass on the 1,296 previous targets. At six marker levels, the table procedure returns three positive answers and one negative answer per group of four. It accepts all six instances of the worked example. The two-column tests reject the diagonal rows and accept the four-row completion. The extra negative tag example passes even though the whole arrow fails the direct sign test. These are program evaluations. The general proofs supply their correctness hypotheses.
+
+[The proof revision](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/e37af115c5b94045b38282e5d448e0010a17a72b) passed fresh replay on Lean 4.33.1 for 73 modules, 3,196 declarations and [288 named axiom sets](../checks/axioms.txt). The [receipt](../evidence/verification.json) includes 79 input hashes. The unconditional reduction requires a correct answer for every finite list under one declaration. The actual decision is complete on its stated domain. It reports unresolved cases explicitly, and a table verdict alone does not return a counterexample term.
+
+## Article and reproducibility checks
+
+The article keeps the previous 15 numbered results, all eight references and the public PDF path. The new proofs are in Sections 9.4–12. All declaration links now appear in the verification appendix. The conversion retained the earlier inline mathematics, with an automatic end-of-proof symbol and a realigned span display. We inspected all 28 pages and checked the standalone source package against the PDF. These are internal reviews.

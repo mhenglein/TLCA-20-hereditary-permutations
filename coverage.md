@@ -68,7 +68,7 @@ So arbitrary arrow types can detect failures deep in a chain. Here $T_j$ has ran
 
 ## The fragment decision
 
-**The width question is now settled for a fragment.** [Theorem 9](paper.pdf#page=15) bounds width by the maximum number of arrows on a type path. The height bound is one more than this number. [Theorem 10](paper.pdf#page=17) uses these bounds to decide coverage whenever the outer intersections split into markers and types satisfying the polarity condition. Result tags and the universal type are included.
+**The width question is now settled for a fragment.** [Theorem 9](paper.pdf#page=13) bounds width by the maximum number of arrows on a type path. The height bound is one more than this number. [Theorem 10](paper.pdf#page=14) uses these bounds to decide coverage whenever the outer intersections split into markers and types satisfying the polarity condition. Result tags and the universal type are included.
 
 ### Using the checker
 
@@ -92,7 +92,7 @@ The first answer is `yes`. The next two are `no` with a closed term, and the las
 
 ## Typing and search for arbitrary targets
 
-The [second-marker example](HP/Need.lean) rules out a target-only bound on the size of every necessary witness. [Theorem 12](paper.pdf#page=19) restores a finite bound for a given normal term and target. [The proof](HP/Replay.lean) selects arrow keys once for the whole derivation. The checker can then enumerate all needed [relation witnesses](HP/LinkList.lean). The [bounded derivation theorem](HP/Intermediate.lean) checks each intermediate judgment. It promises the existence of one bounded proof.
+The [second-marker example](HP/Need.lean) rules out a target-only bound on the size of every necessary witness. [Theorem 12](paper.pdf#page=16) restores a finite bound for a given normal term and target. [The proof](HP/Replay.lean) selects arrow keys once for the whole derivation. The checker can then enumerate all needed [relation witnesses](HP/LinkList.lean). The [bounded derivation theorem](HP/Intermediate.lean) checks each intermediate judgment. It promises the existence of one bounded proof.
 
 ```lean
 import HP
@@ -107,14 +107,14 @@ def B := Ty.arr (.p 1) (.arr .top .top)
 These give `10`, `true`, `none` and the counterexample $\lambda z x.z(\lambda u.x\,u)$. Width ten bounds the marker inputs in the first proof. Width one bounds the number of children in the last search. These bounds answer different questions.
 
 - [Fixed.test](HP/FixedDecision.lean) checks a term in the empty context. Success is sound on any term. Completeness requires beta-normal syntax. `decideFixed` takes that premise explicitly. [Finite permutations](HP/Trees.lean) have normal representatives preserving typing. This existence result does not normalize arbitrary lambda terms by running the checker.
-- [Fixed.search](HP/WidthSearch.lean) checks normal trees through height $\mathrm{rank}(A)+1$ at the supplied width. A returned term is a genuine counterexample. If width $n$ passes then every smaller width passes. [Theorem 13](paper.pdf#page=22) proves both the universal test and eventual discovery of an existing failure.
+- [Fixed.search](HP/WidthSearch.lean) checks normal trees through height $\mathrm{rank}(A)+1$ at the supplied width. A returned term is a genuine counterexample. If width $n$ passes then every smaller width passes. [Theorem 13](paper.pdf#page=18) proves both the universal test and eventual discovery of an existing failure.
 - [Fixed.investigate](HP/WidthSearch.lean) calls `solve` first. On an unsupported target, it returns a new counterexample if the width search finds one. It preserves `unsupported` if that search passes.
 
 ## Combined coverage decision
 
-[Theorem 14](paper.pdf#page=23) also bounds the test set by the span for types in which every intersection occurs positively. Count arrow domains on each path. A positive position has an even count. Each proper child then has a fixed list of input types whenever a nontrivial neutral result is required. The proof varies one child at a time. It gives a coverage criterion, without claiming a single tree that simultaneously matches all the new types.
+[Theorem 14](paper.pdf#page=19) also bounds the test set by the span for types in which every intersection occurs positively. Count arrow domains on each path. A positive position has an even count. Each proper child then has a fixed list of input types whenever a nontrivial neutral result is required. The proof varies one child at a time. It gives a coverage criterion, without claiming a single tree that simultaneously matches all the new types.
 
-[Theorem 15](paper.pdf#page=25) checks a stronger property of an arrow. It lets the head take any list of arguments, including open terms. The test is exact for that property. Success implies coverage. Failure of that stronger test alone gives no answer about coverage.
+[Theorem 15](paper.pdf#page=20) checks a stronger property of an arrow. It lets the head take any list of arguments, including open terms. The test is exact for that property. Success implies coverage. Failure of that stronger test alone gives no answer about coverage.
 
 ```lean
 import HP
@@ -136,11 +136,34 @@ Here `two D` means $D\to\Omega\to\Omega$. The results are a counterexample, `yes
 
 ### Why several alternatives can be necessary
 
-Here is the next case from [page 25](paper.pdf#page=25), argued by hand. Take $B=p_2\to\Omega\to\Omega$ and $T=(\Omega\to\Omega)\to\Omega\to\Omega$. The type $(B\cap T)\to B$ covers every permutation. For a root with one child, project $B$ if the normal child is the new variable and $T$ if it is a lambda. For no children, project $B$. At two or more children the two lambdas suffice. The finite representative theorem lets us use these normal cases.
+The [worked example](paper.pdf#page=21) is now [proved in Lean](HP/Shape.lean) for every marker level. Take $B=p_2\to\Omega\to\Omega$ and $T=(\Omega\to\Omega)\to\Omega\to\Omega$. The type $(B\cap T)\to B$ covers every permutation. For a root with one child, project $B$ if the normal child is the new variable and $T$ if it is a lambda. For no children, project $B$. At two or more children the two lambdas suffice. The finite representative theorem lets us use these normal cases.
 
-A fresh free child has neither $p_2$ nor $\Omega\to\Omega$, so arbitrary arguments are too strong a test. The [program checks](checks/Samples.lean) confirm that the current solver reports `unsupported` at budgets zero and one. They only check those outputs.
+A fresh free child has neither $p_2$ nor $\Omega\to\Omega$, so arbitrary arguments are too strong a test. The [program checks](checks/Samples.lean) confirm that `Uniform.resolve` reports `unsupported` at budgets zero and one. `Joint.assess` proves coverage here.
 
-A useful next problem is to decide when a finite collection of demands covers all children. For this one-child example the options are $p_2$ and $\Omega\to\Omega$ under the declaration $x:p_2$. For several children a single choice of arrow can fix demands on several siblings, so independent choices at each child need justification.
+## Joint coverage
+
+[Theorem 16](paper.pdf#page=22) decides whether each child has at least one type in a finite list. Different children can use different alternatives. Each request gives a declaration and a demand. Start negatively in the declaration and positively in the demand. Reverse signs in arrow domains. For each request, at least one condition must hold.
+
+- The declaration has no positive marker.
+- The demand has no positive marker.
+- Neither side has a negative tag.
+- Every positive marker is the first marker.
+
+[One representative](HP/Shared.lean) preserves every answer for a child at once. Its budget is one more than the maximum span in the requests, or zero for an empty list. It preserves successful and failed judgments. In particular, marker-free declarations and single marker declarations permit arbitrary lists of demands.
+
+For a single declaration `D` and demands `ys`, use [decideGoals](HP/Alternatives.lean) with a proof of `Safe false D`, or `decideAlternatives` with a proof of `(goals D ys).all fits = true`. The Boolean `covers` alone is conclusive on success only in the proved domain. The [width search](HP/Beyond.lean) finds any failure for an arbitrary list at every sufficiently large width.
+
+### Multiple children
+
+A row lists the demands from one [sequence of arrow choices](HP/Routes.lean) on the same head. [Proposition 17](paper.pdf#page=23) proves a decision by splitting the rows in every way. Either the tails of the selected rows cover all remaining children, or the heads of the other rows must cover every possible first child. Each split needs a successful test. At zero columns there must be an empty row.
+
+Under two declarations of $p_2$, let $L=\Omega\to\Omega$. Each column of the rows $(p_2,p_2)$ and $(L,L)$ passes separately. A variable followed by a lambda defeats both rows. Adding the two mixed rows covers every pair. See the [checked examples](checks/Audit.lean). The [general row checker](HP/Oracle.lean) assumes rows of the same length and admissible cells.
+
+### Reductions in both directions
+
+[Theorem 18](paper.pdf#page=24) proves that a decision for one declaration and any finite list of alternative demands would decide coverage for every target. At each result arrow, the [algorithm](HP/Reduction.lean) tests the current number of arguments under every permutation and continues with one more binder. A given column always has one declaration. Conversely, the [encoding](HP/Embed.lean) turns any such list into a single common-type question. Only the one-child case can then need a choice of arrow.
+
+Use [Joint.assess](HP/Evidence.lean) for the finite table decision. It returns `none` when a cell fails the syntactic test. `Joint.combined n A` first tries the earlier procedure at width $n$. A Boolean answer is conclusive. A negative answer from the table decision itself supplies no term. Use `Fixed.search` to obtain a witness.
 
 ### Cost and remaining question
 

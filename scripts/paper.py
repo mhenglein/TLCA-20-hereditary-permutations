@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build the standalone paper from just paper.tex. Run one bounded job."""
+from zipfile import ZipFile, ZipInfo
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -37,9 +38,18 @@ def main():
             raise SystemExit("Incomplete PDF")
         if (ROOT / "paper.tex").read_bytes() != source:
             raise SystemExit("Source changed during build")
+        archive = folder / "paper-source.zip"
+        with ZipFile(archive, "w") as package:
+            package.writestr(ZipInfo("paper.tex"), source)
+            package.writestr(ZipInfo("BUILD.txt"),
+                "Compile paper.tex with Tectonic 0.17.0. The bibliography is included.\n"
+                "From this directory on a POSIX system, run\n\n"
+                "SOURCE_DATE_EPOCH=1797120000 tectonic --untrusted --keep-logs -r 2 paper.tex\n")
         pdf.replace(ROOT / "paper.pdf")
+        archive.replace(ROOT / "paper-source.zip")
         print(f"{sha256(source).hexdigest()}  paper.tex")
         print(f"{sha256(data).hexdigest()}  paper.pdf")
+        print(f"{sha256((ROOT / 'paper-source.zip').read_bytes()).hexdigest()}  paper-source.zip")
 
 
 if __name__ == "__main__":
