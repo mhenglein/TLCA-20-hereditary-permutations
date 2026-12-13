@@ -6,20 +6,23 @@
 
 **Answer.** Mariangiola Dezani-Ciancaglini posed [TLCA Problem 20](https://tlca.di.unito.it/opltlca/opltlcasu27.html). [Makoto Tatsuta](https://www.nii.ac.jp/TechReports/public_html/07-010E.pdf) proved that no effective finite proof system can do this with one type. In his system, requiring every marker $p_1,p_2,\ldots$ works. Lean verifies [both directions](HP/Characterization.lean) and the [non-enumerability obstruction](HP/Turing.lean). The negative proof uses self-quotation. [Sources and scope](sources.md) explain the formal model.
 
-**New in this project.** Lean now [bounds all intermediate types](HP/Intermediate.lean) using the term and its target. This gives two algorithms.
+**New in this project.** Lean now [bounds all intermediate types](HP/Intermediate.lean) using the term and its target. This gives a [decision for any fixed beta-normal term](HP/FixedDecision.lean) in the empty context, with unrestricted markers.
 
-- [Decide a single typing](HP/FixedDecision.lean) of any finite beta-normal term in the empty context. Every marker depth and polarity is allowed.
-- [Search for coverage failures](HP/WidthSearch.lean) at any supplied width. Increasing the width eventually finds a closed finite counterexample whenever one exists. The [worked example](paper.pdf#page=22) resolves a type the earlier solver left open.
+**Coverage asks whether every hereditary permutation has a given type.** The [combined solver](HP/Positive.lean) decides this for all marker-free types, all intersection-free types and larger classes. On arbitrary types, [increasing the width](HP/Combined.lean) eventually finds a closed finite counterexample whenever one exists.
 
-**Remaining gap.** The search has a [height bound](HP/FiniteCoverage.lean). We still need a stopping rule for positive answers on arbitrary types. We have a [complete decision](HP/Decide.lean) for all marker-free types and a larger fragment. Its [width bound](HP/Bounded.lean) is the maximum number of arrows along a type path.
+**Remaining gap.** We have a [height bound](HP/FiniteCoverage.lean). We still lack a stopping rule for all positive answers when a component combines negative intersections with deep positive markers.
 
 ## What the solver checks
 
-Split outer intersections. Each exposed marker is allowed. Inside arrows, $p_1$ is allowed anywhere. Deeper markers are allowed when the path to them enters an odd number of arrow domains. Lean writes $p_{i+1}$ as `Ty.p i`. See [the earlier algorithm and its limits](paper.pdf#page=15) and [executable examples](checks/Audit.lean) and the [comparison on 1,296 types](reviews/README.md#small-search-comparison).
+Use `HP.Uniform.resolve n A`. It splits outer intersections. A component gets a conclusive answer if any of these tests applies.
 
-For example, $X=\Omega\to q_0$ gives a type $X\to X$ of span two. The finite search checks at most four shapes. The swap $\lambda zxy.z\,y\,x$ refutes coverage. The search can grow very quickly.
+- [Restrict markers](paper.pdf#page=15). Exposed markers and $p_1$ are allowed. Inside arrows, deeper markers must occur negatively.
+- [Restrict intersections](paper.pdf#page=23). All intersections must occur positively. Markers are unrestricted.
+- [Ignore the arguments](paper.pdf#page=25). An arrow passes a stronger test even with arbitrary arguments. This can work when neither of the first two tests applies.
 
-For deeper markers, [`Fixed.investigate A n`](HP/WidthSearch.lean) tries the earlier solver and then searches through width $n$ on unresolved inputs. `unsupported` means the question is still open at that budget. See the [Lean examples and costs](coverage.md#typing-and-search-for-arbitrary-targets).
+A position is positive if its path enters an even number of arrow domains. Lean writes $p_{i+1}$ as `Ty.p i`. On unresolved components the solver can [search through width $n$](HP/WidthSearch.lean). `unsupported` leaves the question open. Witness lists and sets of trees can be very large.
+
+For example, let $B=p_2\to\Omega\to\Omega$. The term $\lambda z x.z(\lambda u.x\,u)$ refutes $B\to B$. Adding $E=\Omega\to\Omega\to\Omega$ to the declaration makes $(B\cap E)\to B$ common, although $E\to B$ also fails. See the [proof](HP/Mixed.lean), [examples](coverage.md#combined-coverage-decision) and [regression checks](reviews/README.md#positive-intersections-and-arbitrary-arguments).
 
 Two earlier deductions give context. [Every exact family](HP/Families.lean) must expose markers at unbounded depths, and powers of two suffice. [Finite approximation](HP/FiniteCoverage.lean) shows that no family of simultaneous type requirements can select only the finite permutations.
 

@@ -110,6 +110,38 @@ These give `10`, `true`, `none` and the counterexample $\lambda z x.z(\lambda u.
 - [Fixed.search](HP/WidthSearch.lean) checks normal trees through height $\mathrm{rank}(A)+1$ at the supplied width. A returned term is a genuine counterexample. If width $n$ passes then every smaller width passes. [Theorem 13](paper.pdf#page=22) proves both the universal test and eventual discovery of an existing failure.
 - [Fixed.investigate](HP/WidthSearch.lean) calls `solve` first. On an unsupported target, it returns a new counterexample if the width search finds one. It preserves `unsupported` if that search passes.
 
+## Combined coverage decision
+
+[Theorem 14](paper.pdf#page=23) also bounds the test set by the span for types in which every intersection occurs positively. Count arrow domains on each path. A positive position has an even count. Each proper child then has a fixed list of input types whenever a nontrivial neutral result is required. The proof varies one child at a time. It gives a coverage criterion, without claiming a single tree that simultaneously matches all the new types.
+
+[Theorem 15](paper.pdf#page=25) checks a stronger property of an arrow. It lets the head take any list of arguments, including open terms. The test is exact for that property. Success implies coverage. Failure of that stronger test alone gives no answer about coverage.
+
+```lean
+import HP
+open HP HP.Uniform
+def B := two (.p 1)
+def E := two .top
+def G := two (.arr (.p 1) .top)
+#eval resolve 0 (.arr B B)
+#eval resolve 0 (.arr G G)
+#eval resolve 0 (.arr (.meet B E) B)
+#eval resolve 0 (.arr (.meet G (.q 9)) G)
+```
+
+Here `two D` means $D\to\Omega\to\Omega$. The results are a counterexample, `yes`, `yes` and `unsupported`. The zero budget limits only the final general search. The complete tests use their own bounds and may find a different witness from `investigate`.
+
+- [available](HP/Positive.lean) is a sufficient domain for a total decision. It splits exposed intersections, then admits either polarity condition or success on the stronger property. `decideAvailable` takes this Boolean premise. `decidePositive` takes just the intersection condition.
+- [resolve_failure](HP/Combined.lean) proves the combined solver eventually finds a negative answer at some budget exactly when a closed hereditary counterexample exists. This includes inputs outside `available`.
+- The last example illustrates a limit of the implementation. We can derive it on paper from $G\to G$ by projecting $G$ at each use of the head. The extra tag is immaterial. The executable test has no general rule for discarding such alternatives. Choosing a single projection cannot be a complete rule, as [the mixed example](HP/Mixed.lean) shows.
+
+### Why several alternatives can be necessary
+
+Here is the next case from [page 25](paper.pdf#page=25), argued by hand. Take $B=p_2\to\Omega\to\Omega$ and $T=(\Omega\to\Omega)\to\Omega\to\Omega$. The type $(B\cap T)\to B$ covers every permutation. For a root with one child, project $B$ if the normal child is the new variable and $T$ if it is a lambda. For no children, project $B$. At two or more children the two lambdas suffice. The finite representative theorem lets us use these normal cases.
+
+A fresh free child has neither $p_2$ nor $\Omega\to\Omega$, so arbitrary arguments are too strong a test. The [program checks](checks/Samples.lean) confirm that the current solver reports `unsupported` at budgets zero and one. They only check those outputs.
+
+A useful next problem is to decide when a finite collection of demands covers all children. For this one-child example the options are $p_2$ and $\Omega\to\Omega$ under the declaration $x:p_2$. For several children a single choice of arrow can fix demands on several siblings, so independent choices at each child need justification.
+
 ### Cost and remaining question
 
 The witness generator materializes finite lists. It tries width one and tags zero and one before the full bound, and skips impossible searches when a known head has no tag. The full list can still exhaust practical time or memory even on small examples. The proofs establish termination in Lean.

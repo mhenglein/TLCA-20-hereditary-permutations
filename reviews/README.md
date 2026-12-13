@@ -75,3 +75,13 @@ Two further internal, read-only reviews examined the [proof revision](https://gi
 - [The width search](../HP/WidthSearch.lean) finds any existing failure at some finite width. It does not turn a single passing width into a general decision. The width-one example in the paper is among the [executable checks](../checks/Audit.lean).
 
 The clean audit and both kernel passes checked 52 modules and 2,523 declarations. None of the 35 additional named axiom reports uses classical choice. The earlier 1,296-type comparison gave the same counts after generalizing the permutation generator.
+
+## Positive intersections and arbitrary arguments
+
+The internal reviews covered the [single list of domains](../HP/Rigid.lean), the [wide node and induction on the span budget](../HP/Uniform.lean), and the [combined decision](../HP/Positive.lean). The exact test uses the compact family at span $n$, with width at most $n$ and height at most $n+1$. This proves a coverage result. It does not give agreement with each individual tree on all such types.
+
+The [arbitrary-argument test](../HP/Ignore.lean) is sufficient for coverage and exact for its stronger property. The two separate declarations in [the mixed example](../HP/Mixed.lean) fail individually for every marker. The combined arrow is outside both polarity conditions for marker levels two and above. The [combined failure theorem](../HP/Combined.lean) is unconditional. A conclusive positive answer at a fixed budget is guaranteed on the sufficient domain `available`.
+
+The [regression test](../checks/Samples.lean) checked the combined solver against the previous solver on all 1,296 earlier types. The answer classes matched. It also compared four shapes at each of six markers, from $p_2$ through $p_7$. The earlier solver left all 24 unresolved. At general search budget zero the combined solver accepted 12, refuted six and left six unresolved. These are targeted examples, not a performance sample.
+
+The full audit checks 58 modules and 2,705 declarations. All 29 new named results avoid classical choice. The [exact list](../checks/axioms.txt) now has 229 entries.

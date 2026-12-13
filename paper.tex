@@ -37,7 +37,7 @@
 \newcommand{\Nat}{\mathbb N}
 \newcommand{\To}{\longrightarrow_\beta^*}
 \newcommand{\term}[1]{\texttt{\small #1}}
-\newcommand{\lean}[2]{\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/577a326b067be0de51238fb6ffb1b2e0073c11ab/HP/#1.lean}{\term{#2}}}
+\newcommand{\lean}[2]{\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/aba6ddcd527db12617ae9e198a9889828b2fd946/HP/#1.lean}{\term{#2}}}
 \newcommand{\evidence}[1]{\par\smallskip{\raggedright\small\color{Ink}\textsf{\textbf{Lean.}}\enspace #1\par}}
 \newcommand{\result}[1]{\par\medskip{\large\bfseries\color{Ink}#1}\par}
 \newcommand{\row}[3]{\hyperref[#1]{\textsf{#2}} & #3 & \pageref{#1}\\[0pt]}
@@ -71,14 +71,15 @@ Lean 4. Our negative proof uses a term that constructs its own syntax.
 
 \textbf{Further results.} The tests at depths $1,2,4,8,\ldots$ suffice.
 Every exact family in this system must expose markers of unbounded
-depth. We decide typing of a fixed normal term at every type. We also
-decide coverage of all hereditary permutations for a fragment containing
-every marker-free type. For unrestricted types, increasing the width
-of a finite search will detect failure whenever coverage is false.
+depth. We decide typing of any normal term at any type. We also
+decide coverage for all marker-free types and for types with only
+positive intersections. In general, increasing the width of a finite
+search detects every failure of coverage.
 
 \medskip
 {\large\bfseries Reading guide}\par
 \small
+\renewcommand{\arraystretch}{0.89}
 \begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lr@{}}
 \toprule
 \row{sec:tree}{Trees and examples}{What the tests observe}
@@ -102,10 +103,14 @@ of a finite search will detect failure whenever coverage is false.
 \row{sec:thin}{Thinning}{Removing unused arrows}
 \row{sec:budget}{Counting keys}{Why the checker is complete}
 \row{sec:refute}{Refutation search}{What finite widths can detect}
+\row{sec:positive}{Positive intersections}{Arbitrary marker positions}
+\row{sec:independent}{Independent children}{Why one width suffices}
+\row{sec:optional}{Mixed occurrences}{When arguments can be ignored}
 \row{sec:check}{Verification}{Checks and remaining question}
 \row{sec:refs}{References}{Sources and scope}
 \bottomrule
-\end{tabular*}
+\end{tabular*}\par
+\renewcommand{\arraystretch}{1}
 \vfill
 {\small\sffamily\color{Accent}
 \href{https://github.com/mhenglein/TLCA-20-hereditary-permutations}{Source, Lean proofs and replay evidence}
@@ -1301,6 +1306,173 @@ No uniform last width for a positive coverage answer is established here.
 \lean{WidthSearch}{coverage\_iff}, \lean{WidthSearch}{failure\_iff},
 \lean{WidthSearch}{investigate\_ok}.}
 
+\chapterpage{Positive intersections}{A second class with a width bound}\label{sec:positive}
+
+We now allow \emph{all} marker positions. Instead we ask that every
+intersection in $A$ occur positively. Count arrow domains on the path
+from the root to each intersection. The count must be even. Every
+intersection-free type qualifies, including the types in Theorem~11.
+
+\result{Theorem 14. Width with unrestricted markers}
+
+Under this condition, $C(A)$ holds exactly when every member of the
+compact test set of Section~\ref{sec:search} at budget $s(A)$ has
+type $A$. The set has width at most $s(A)$ and height at most
+$s(A)+1$. Hence Theorem~12 gives a decision on this class.
+
+This assertion is about coverage. We need no representative matching
+an individual tree on all these types at once. It suffices to transfer
+success on a complete set of smaller tests to any one larger tree.
+
+\subsection{Two examples at span three}
+
+Write $P(D)=D\to\Omega\to\Omega$, and set
+\[
+ B=P(p_2),\qquad G=P(p_2\to\Omega).
+\]
+Neither $B\to B$ nor $G\to G$ satisfies the marker restriction in
+Section~\ref{sec:width}. Both have no intersections. The first fails
+by Section~\ref{sec:refute}. Every hereditary permutation has the second
+type. To see this directly, work with a normal finite tree under $z:G$.
+
+\begin{itemize}[leftmargin=*,nosep]
+\item At arity zero, $z$ has its declared type.
+\item At arity one the child is either the new variable
+$x:p_2\to\Omega$ or a lambda. Both have type $p_2\to\Omega$.
+Thus the application of $z$ supplies $\Omega\to\Omega$.
+\item At arity at least two, introduce two lambdas and use $\Omega$.
+\end{itemize}
+
+The finite approximation theorem transfers this reasoning to all
+hereditary permutations. The verified solver also finds these two
+answers. At span three the compact set has only 38 shapes.
+
+\subsection{Why intersections matter}
+
+Follow a negative declaration along arrow results. There is no
+intersection on this path, since the sign stays negative. Thus the
+head has just one possible sequence of domains when it must supply a
+nontrivial component. Section~\ref{sec:optional} shows how this can
+fail when the sign condition is dropped.
+
+\evidence{\lean{Rigid}{positive}, \lean{Positive}{positive\_width},
+\lean{Positive}{scan\_none}, \lean{Combined}{decidePositive}.}
+
+\chapterpage{Proof of Theorem 14}{Varying one child at a time}\label{sec:independent}
+
+A positive demand $Y$ passes the sign test starting positively.
+A declaration $X$ passes it starting negatively. Consider a proper
+subtree at a fixed head $z:X$ in a context that may contain other
+variables. Assume $s(X),s(Y)<n$. We show by induction on $n$ that
+success at $Y$ on all compact choices of budget $n$ implies success
+on every normal finite tree at $z$. The case $n=0$ is vacuous.
+
+\subsection{First test the widest node}
+
+The compact set contains the cap of arity $n$. Follow $Y$ along arrow
+results and both branches of intersections. A bare tag at an endpoint
+is impossible, since fewer than $n$ arrows have been peeled and the
+term still starts with a lambda. A marker of \emph{any} depth is also
+impossible. Its rule consumes one more lambda and leaves a chain of
+arrows ending in a tag. Peel the remaining lambdas. A neutral application
+of $z$ to $n$ arguments must then supply a tagged result. The spine bound
+in Section~\ref{sec:width} gives $n\le s(X)$, a contradiction.
+
+Every endpoint is therefore $\Omega$. This alone guarantees success
+at every arity at least $n$. This step uses the old head. It does not
+apply to a marker on the distinguished initial lambda.
+
+\subsection{Fix a smaller arity and a permutation}
+
+For $l<n$, peel the $l$ lambdas, splitting intersection requirements.
+Reaching $\Omega$ ends that branch. Otherwise the new declarations all
+have span below $n-1$ and the negative sign condition. A required
+component $V$ of the neutral result forces
+\[
+               X=D_1\to\cdots\to D_l\to V .
+\]
+Indeed, tracing projections back through applications gives one arrow
+at a time. There is no choice of component at a negative head or
+its residual types. Each $D_i$ meets the positive condition and has span
+below $n-1$.
+
+For each position vary just that child over the compact set at budget
+$n-1$, filling all other positions by their assigned variables. Every
+test must succeed with the very same domains. By induction each actual
+child consequently has its required type. Reapply the arrows and
+restore the introductions. This proves the induction step.
+
+At the root use the argument for arrows, split intersections, and treat
+markers by the characterization. A bare tag already fails on the
+identity. Normalization of finite witnesses and finite approximation
+complete the proof.
+
+\evidence{\lean{Rigid}{forced}, \lean{Rigid}{each}, \lean{Rigid}{spine},
+\lean{Uniform}{any\_marker\_limit}, \lean{Uniform}{wide\_end},
+\lean{Uniform}{expand}, \lean{Positive}{sufficient}.}
+
+\chapterpage{Mixed occurrences}{When the arguments do not matter}\label{sec:optional}
+
+A negative intersection can provide different arrows at different
+arities. For $B=P(p_j)$, $E=P(\Omega)$ and every $j\ge1$, we have
+\[
+ C((B\cap E)\to B),\qquad \neg C(B\to B),\qquad \neg C(E\to B).
+\]
+At arity zero project $B$. At arity one project $E$ and accept the
+argument at $\Omega$. At larger arities use two introductions and
+$\Omega$. The first separate declaration fails by the example on
+page~\pageref{sec:refute}. The second fails on the identity.
+Thus choosing a single declaration once and for all can lose a
+positive answer. For $j\ge2$ the combined arrow is outside both
+polarity criteria.
+
+\result{Theorem 15. Exact test for arbitrary arguments}
+
+Consider the stronger property of $X\to Y$ that, in the sole context $z:X$, every term
+\[
+            \lambda x_1\ldots x_l.\ z\,t_1\ldots t_l
+\]
+has type $Y$, for every $l\ge0$ and arbitrary arguments, even open ones.
+Start with the components of $X$. Check $Y$ as follows. Accept $\Omega$,
+reject a tag or a marker, and split intersections. At an arrow $D\to R$
+require that exact component in the current list. Then continue with
+$R$ using the result components of \emph{all} available arrows whose
+domain consists only of $\Omega$ and intersections of such types.
+This test decides the stronger property. Success implies $C(X\to Y)$.
+
+\textit{Proof.} The current list after $l$ transitions consists of
+components available after $l$ applications regardless of their
+arguments. Soundness follows by application and projection, since any
+argument meets each retained domain. For necessity, the wide test on
+page~\pageref{sec:independent} rules out tags and markers at result
+endpoints, without any restriction on $X$. Now take every argument to
+be a variable free outside the context. It can have only types built
+from $\Omega$ by intersections. Tracing any nontrivial result back
+through the applications forces exactly the listed transitions. Testing
+each length supplies every required zero-argument check along the way.
+
+\subsection{The combined procedure}
+
+Split outer intersections. For each part, either polarity criterion
+gives a decision, and the arbitrary-argument test can certify additional
+arrows. Otherwise the program can try the search of Theorem~13.
+For every type, some budget returns a counterexample exactly when
+coverage fails. A passing budget alone gives no positive certificate.
+
+\subsection{A next case, proved here by hand}
+
+Replace $E$ by $T=P(\Omega\to\Omega)$ and put $j=2$. The combined
+arrow $(B\cap T)\to B$ is still common. At arity one, a normal child
+is either the bound variable, accepted using $B$, or a lambda, accepted
+using $T$. The other arities work as before. Finite approximation
+suffices. A fresh free child passes neither test, so Theorem~15 does
+not certify this case. The program returns \term{unsupported} at
+budgets zero and one. We checked those outputs. The case split proving
+coverage is separate from the Lean results.
+
+\evidence{\lean{Ignore}{arbitrary\_iff}, \lean{Mixed}{mixed},
+\lean{Positive}{resolve\_iff}, \lean{Combined}{resolve\_failure}.}
+
 \chapterpage{Verification}{What the formalization checks}\label{sec:check}
 
 \subsection{Reproducing the proof}
@@ -1325,22 +1497,22 @@ core axioms. Finally, it replays the modules and runs Lean's bundled
 \toprule
 Check & Verified scope\\
 \midrule
-Project modules, including the root & 52\\
-Declarations, including generated ones & 2,523\\
-Exact named axiom checks & 200\\
+Project modules, including the root & 58\\
+Declarations, including generated ones & 2,705\\
+Exact named axiom checks & 229\\
 Admissions and project-defined axioms & 0\\
 \bottomrule
 \end{tabular*}
 \end{center}
 
 Tatsuta's two results, uniform finite approximation, the
-impossibility result for $\FHP$, the coverage decision and Theorems~11--13
+impossibility result for $\FHP$, the coverage decision and Theorems~11--15
 use only \term{propext} and \term{Quot.sound}. Five named results also use
 \term{Classical.choice} for the unrestricted family criteria.
 See the
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/577a326b067be0de51238fb6ffb1b2e0073c11ab/checks/axioms.txt}{axiom list}
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/aba6ddcd527db12617ae9e198a9889828b2fd946/checks/axioms.txt}{axiom list}
 and the
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/577a326b067be0de51238fb6ffb1b2e0073c11ab/evidence/verification.json}{replay receipt}.
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/aba6ddcd527db12617ae9e198a9889828b2fd946/evidence/verification.json}{replay receipt}.
 
 \subsection{Scope of the verification}
 
@@ -1357,11 +1529,11 @@ allows erased free variables.
 
 Can one decide coverage of every target in this system? Theorem~12
 bounds intermediate types using both the target and the term.
-Theorem~13 fixes the height of the search. A computable bound on the
-least width needed to refute a target would turn this into a decision
-procedure. Theorem~11 concerns successful typings, so it does not
-rule out such a bound. Deciding every single type would still leave
-a universal quantifier for arbitrary infinite families.
+Theorem~13 fixes the height. The remaining cases can require both
+deeper positive markers and negative intersections within the same
+outer component. Can we bound the least width needed to refute such a
+type? A computable bound would give a general decision. Theorem~11
+concerns successful typings, so it leaves that possibility open.
 
 \chapterpage{Sources}{Sources and research context}\label{sec:refs}
 
@@ -1381,7 +1553,7 @@ This lies outside Theorem~5. The coinductive definition in
 Altenkirch's Agda formalization \cite{altenkirch} concerns isomorphisms
 of simple types and uses typed normal forms.
 
-Results 6--13 and the algorithms are additional deductions
+Results 6--15 and the algorithms are additional deductions
 in this project. A bounded literature
 and code search found no exact prior Lean implementation. This does not
 establish priority. Codex developed the proofs and exposition. Separate
