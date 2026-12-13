@@ -1,0 +1,6 @@
+name = "hereditary"
+version = "0.1.0"
+defaultTargets = ["HP"]
+
+[[lean_lib]]
+name = "HP"

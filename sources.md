@@ -1,0 +1,34 @@
+# Sources and scope
+
+Checked on 13 December 2026.
+
+## The question and solution
+
+- Mariangiola Dezani-Ciancaglini submitted [TLCA Problem 20](https://tlca.di.unito.it/opltlca/opltlcasu27.html) in 2006. The [standalone statement](https://tlca.di.unito.it/opltlca/problem20.pdf) marks the problem solved. It asks about closed terms and their possibly infinite Böhm trees.
+- Makoto Tatsuta, [Types for Hereditary Permutators](https://www.nii.ac.jp/TechReports/public_html/07-010E.pdf), NII-2007-010E, November 2007. This is the full primary text used for the mathematical reconstruction. The [NII report list](https://www.nii.ac.jp/TechReports/public_html/index-e.html) gives the record. The PDF read here has SHA-256 `a3bb4a9fb44b0d93ba28a029ab17bd875bb8733e28a215fb9786d1f14082149d`.
+- Tatsuta's [LICS 2008 publication](https://doi.org/10.1109/LICS.2008.18), pages 83-92, is the result credited by TLCA. See also the [conference archive](https://lics.siglog.org/archive/2008/index.html) and [Tatsuta's summary](https://www.nii.ac.jp/userimg/openhouse/214_tatsutaE.pdf). The publisher's full text was unavailable in this search. Section and theorem numbers in this project refer to the NII version.
+
+| NII text | Verification here |
+|---|---|
+| Definitions 2.1-2.3, schemes in 4.1 and Lemma 4.2 | [Term syntax](HP/Syntax.lean), [head evaluation](HP/Head.lean), [tree condition](HP/Tree.lean), [compatible reduction](HP/Full.lean) |
+| Proposition 3.5 and Theorem 3.6 | [Written check of the positive primitive recursive index argument](negative.md#tatsutas-proof). [Lean proves the non-enumerability conclusion by self-quotation and tape simulation](HP/Turing.lean) |
+| Theorem 3.7 | [Finitary inference with arbitrary finite premise lists](HP/Rules.lean) and [three recursively enumerable relations](HP/Turing.lean) |
+| Definition 5.1 and Theorem 5.2 | [Types, relation and rules](HP/Types.lean) and [both implications](HP/Characterization.lean) |
+| Propositions 6.4, 6.6 and the head normalization argument in 6.7-6.11 | [Reduction](HP/Meta.lean), [expansion](HP/Expansion.lean) and [logical relation](HP/WeakNormalization.lean) |
+| Lemmas 6.14-6.15 and Proposition 6.16 | [Tag separation](HP/Colors.lean) and [soundness](HP/Read.lean) |
+| Lemma 7.1 and Proposition 7.2 | [Construction using fresh tags and subject expansion](HP/Build.lean) |
+
+The Lean development checks the two requested results. It does not attempt every auxiliary assertion in the paper. In particular, there is no Lean reconstruction of Proposition 3.5, the specific universal primitive recursive evaluator, or the final example's classification up to beta equality. The alternative diagonal proof needs none of them. The formalization uses finite lambda terms with de Bruijn indices. It does not prove a general translation theorem for named syntax, a general standardization theorem, or equivalence among all models of computation.
+
+## Related work
+
+- [Dezani-Ciancaglini (1976)](https://doi.org/10.1016/0304-3975%2876%2990085-2) and [Bergstra and Klop (1980)](https://doi.org/10.1016/0304-3975%2880%2990032-8) are earlier sources on invertibility and hereditary permutations. Finite hereditary permutations have finite Böhm trees. Invertibility results for different lambda theories are outside this verification.
+- Pierre Vial, [Sequence Types for Hereditary Permutators](https://doi.org/10.4230/LIPIcs.FSCD.2019.33), FSCD 2019, [Theorem 34](https://drops.dagstuhl.de/storage/00lipics/lipics-vol131-fscd2019/LIPIcs.FSCD.2019.33/LIPIcs.FSCD.2019.33.pdf#page=15). Vial uses a single distinguished type with an approximability condition on potentially infinite derivations. This explains how a single type can work when finite proofs are no longer required.
+- Antonio Bucciarelli, Arturo De Faveri, Giulio Manzonetto and Antonino Salibra, [Groups and Inverse Semigroups in Lambda Calculus](https://arxiv.org/abs/2602.05654), 2026. [Definition 9](https://arxiv.org/pdf/2602.05654#page=7) gives the coinductive tree condition and defines FHP by the additional finiteness requirement. Their inverse semigroup and invertibility results address a different question.
+- Thorsten Altenkirch, [Hereditary permutations for simple types revisited](https://arxiv.org/abs/2611.26507), November 2026. The proof concerns typed isomorphisms using beta-normal, eta-long terms. The present problem includes finite untyped syntax whose tree can be infinite.
+
+## Search for a prior formalization
+
+A bounded search of the local checkout and GitHub's indexed Lean code found no matching implementation. The four GitHub code searches used `HereditaryPermutator`, `HereditaryPermutation`, the phrase `hereditary permutators` and `Tatsuta`. Each queried up to ten Lean files and returned zero results. Web searches combined both spellings with Lean, TLCA, formalization, proof assistants and Vial. Searches for cofinal or sparse families returned the depth characterization and Vial's related work. Index and naming limits preclude an absence or priority claim.
+
+The proofs and notes here were developed locally by Codex with separate internal review passes. No prior Lean proof was found to pin. The supplied development has its own [toolchain pin](lean-toolchain) and [replay evidence](evidence/verification.json). The exact subfamily criterion is presented as a deduction from the finite scheme method, without a novelty claim.
