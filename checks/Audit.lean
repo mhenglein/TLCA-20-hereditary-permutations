@@ -320,6 +320,67 @@ end
 #print axioms HP.Fixed.failure_iff
 #print axioms HP.Fixed.investigate_ok
 
+section
+open Uniform Decision Tm
+example (A : Ty) (s : positive true A = true) :
+    (∀ t, Closed t → Hereditary t → Has [] t A) ↔
+      ∀ u, Compact (span A) 0 u → Has [] (lam u) A := positive_width s
+example (X Y : Ty) : ignoreArgs (parts X) Y = true ↔
+    ∀ (m : Nat) (ts : List Tm), ts.length = m → Has [X] (branch 0 m ts) Y := arbitrary_iff
+example (n : Nat) (A : Ty) (s : available A = true) :
+    resolve n A = .yes ↔ ∀ t, Closed t → Hereditary t → Has [] t A := resolve_iff s
+example (A : Ty) :
+    (∃ t, Closed t ∧ Hereditary t ∧ ¬ Has [] t A) ↔
+    ∃ n u, resolve n A = .no u := resolve_failure
+
+private def g := two (.arr (.p 1) .top)
+private def covered := Ty.arr g g
+private def joint := Ty.arr (.meet nested (two .top)) nested
+private def outside := Ty.arr (.meet g (.q 9)) g
+#guard span covered == 3
+#guard !supported covered && positive true covered && !ignores covered
+#guard solve covered == .unsupported
+#guard resolve 0 covered == .yes
+#guard resolve 0 question == .no (lam (unary (cap 0 2)))
+#guard !supported joint && !positive true joint && ignores joint
+#guard solve joint == .unsupported
+#guard resolve 0 joint == .yes
+#guard !available outside && resolve 0 outside == .unsupported
+#guard available (.meet covered joint)
+#guard resolve 0 (.meet covered joint) == .yes
+#guard resolve 0 (.meet outside question) == .no (lam (unary (cap 0 2)))
+end
+
+#print axioms HP.Uniform.forced
+#print axioms HP.Uniform.same_inputs
+#print axioms HP.Uniform.each
+#print axioms HP.Uniform.spine
+#print axioms HP.Uniform.tagged_limit
+#print axioms HP.Uniform.any_marker_limit
+#print axioms HP.Uniform.wide_end
+#print axioms HP.Uniform.long_enough
+#print axioms HP.Uniform.under
+#print axioms HP.Uniform.expand
+#print axioms HP.Uniform.compact_normal
+#print axioms HP.Uniform.sufficient
+#print axioms HP.Uniform.positive_width
+#print axioms HP.Uniform.scan_none
+#print axioms HP.Uniform.scan_some
+#print axioms HP.Uniform.arbitrary_iff
+#print axioms HP.Uniform.arbitrary_common
+#print axioms HP.Uniform.mixed
+#print axioms HP.Uniform.ignores_ok
+#print axioms HP.Uniform.resolve_ok
+#print axioms HP.Uniform.no_miss
+#print axioms HP.Uniform.resolve_no
+#print axioms HP.Uniform.resolve_yes
+#print axioms HP.Uniform.resolve_iff
+#print axioms HP.Uniform.decideAvailable
+#print axioms HP.Uniform.resolve_failure
+#print axioms HP.Uniform.available_of_supported
+#print axioms HP.Uniform.available_of_positive
+#print axioms HP.Uniform.decidePositive
+
 open Lean in
 run_cmd do
   let env ← getEnv

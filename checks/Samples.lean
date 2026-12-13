@@ -47,4 +47,32 @@ def agrees (A : Ty) : Bool :=
 #eval counts solve
 #eval targets.all agrees
 
+-- At each of six deep marker levels, compare four questions. In order,
+-- the new solver uses the positive-intersection theorem twice, the
+-- arbitrary-argument test once and leaves a negative meet unresolved.
+open HP.Uniform
+def deeper (i : Nat) : List Ty :=
+  let B := two (.p (i+1))
+  let E := two .top
+  let G := two (.arr (.p (i+1)) .top)
+  [.arr B B, .arr G G, .arr (.meet B E) B, .arr (.meet G (.q 9)) G]
+
+def extension (i : Nat) : Bool :=
+  let goals := deeper i
+  goals.all (fun a => solve a == .unsupported) &&
+  goals.map available == [true,true,true,false] &&
+  goals.map (fun a => tag (resolve 0 a)) == [2,1,1,3]
+
+#guard (List.range 6).all extension
+#guard targets.all (fun A => tag (resolve 0 A) == tag (solve A))
+#eval (List.range 6).all extension
+#eval targets.all (fun A => tag (resolve 0 A) == tag (solve A))
+
+-- The paper gives a separate hand argument for this stronger example.
+-- These checks concern only the current program's answers.
+def byShape := let B := two (.p 1); Ty.arr (.meet B (two (.arr .top .top))) B
+#guard !available byShape && !ignores byShape
+#guard resolve 0 byShape == .unsupported
+#guard resolve 1 byShape == .unsupported
+
 end Sample
