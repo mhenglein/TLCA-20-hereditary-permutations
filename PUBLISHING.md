@@ -1,6 +1,6 @@
 # TLCA 20 paper and verification policy
 
-Maintain the Lean verification of both of Tatsuta’s results. Preserve the unrestricted decision for universal coverage and finite lists of child demands. The next research goal is to reduce the cost of marker-witness search with proofs of both soundness and completeness. Keep separate the question of quantifying over arbitrary infinite type families. Preserve all existing proofs and author credits. Separate established results, open questions and ideas that still need proof.
+Maintain the Lean verification of both of Tatsuta’s results. Preserve the symbolic checker and the unrestricted decisions for universal coverage and finite lists of child demands. The next research goal is to cut down the remaining search over shapes and child orders. Preserve soundness, completeness and the first failing tree. Include timings for successful and failing inputs, including slowdowns. Keep separate the question of quantifying over arbitrary infinite type families. Preserve all existing proofs and author credits. Separate established results, open questions and ideas that still need proof.
 
 ## Standing publication requirements
 
@@ -12,12 +12,18 @@ Maintain the Lean verification of both of Tatsuta’s results. Preserve the unre
 - Coordinate with current writers and check all branches, issues and pull requests before and after integration. Preserve work in progress. Never infer obsolescence from age alone. Keep unrelated material, secrets, third-party papers and build caches out of Git.
 - Publish authorized revisions to the public default branch of [this repository](https://github.com/mhenglein/TLCA-20-hereditary-permutations). Confirm the commit, public files, PDF, sources and links against the reviewed bytes. Do not submit elsewhere, contact other researchers or change authorship without separate authorization.
 
+## Constraint solver checkpoint
+
+[Proof commit 13fecfb3](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/13fecfb3be9c559c6628257317155e5881ca7b58) contains the [solver](HP/Solver.lean), [symbolic typing](HP/Symbolic.lean), [exchange criterion](HP/SwapTest.lean) and [measurement suite](evidence/bench.md). The [verification receipt](evidence/verification.json) covers 97 modules, 4,065 declarations and 460 exact axiom checks. See the [internal reviews](reviews/README.md#symbolic-marker-search) and the [publication history](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commits/main/paper.tex).
+
+On 13 December 2026 the integration check found only public `main`, with no open issues or pull requests. There was nothing to delete or close. The paper revision pins its proof links to the commit above. The ZIP contains the standalone LaTeX and build command.
+
 ## Unrestricted coverage checkpoint
 
-[Proof commit d20fdc11](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/d20fdc1149f653bede9cac881a2c0e9f73d65b1b) contains the [unrestricted theorem](HP/Universal.lean), the sharp width proof, the stronger marker implication and the three-demand example. [The current receipt](evidence/verification.json) covers 85 modules, 3,553 declarations and 358 exact axiom checks. See [the internal review](reviews/README.md#unrestricted-coverage) and the [publication history](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commits/main/paper.tex). The publication commit is the one that updates this checkpoint and the PDF together.
+[Proof commit d20fdc11](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/d20fdc1149f653bede9cac881a2c0e9f73d65b1b) contains the [unrestricted theorem](HP/Universal.lean), the sharp width proof, the stronger marker implication and the three-demand example. [Its receipt](https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/d20fdc1149f653bede9cac881a2c0e9f73d65b1b/evidence/verification.json) covers 85 modules, 3,553 declarations and 358 exact axiom checks. See [the internal review](reviews/README.md#unrestricted-coverage) and the [publication history](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commits/main/paper.tex). [This publication](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/909068b9b1abff0c6f0e0f6ec4a4c298ddef75d5) preceded the constraint solver.
 
 On 13 December 2026 the integration review found only `main` and no open issues or pull requests. There was no branch or issue cleanup to perform. The standalone source ZIP contains the editable article and build instructions.
 
 ## Earlier joint coverage checkpoint
 
-The [proof commit e37af115](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/e37af115c5b94045b38282e5d448e0010a17a72b) supplied the previous article. [That verification record](https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/e37af115c5b94045b38282e5d448e0010a17a72b/evidence/verification.json) covers 73 modules. [The review notes](reviews/README.md#joint-coverage-and-the-two-reductions) distinguish the decision procedure from the reduction that applies to every target.
+The [proof commit e37af115](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/e37af115c5b94045b38282e5d448e0010a17a72b) supplied the earlier article on joint coverage. [That verification record](https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/e37af115c5b94045b38282e5d448e0010a17a72b/evidence/verification.json) covers 73 modules. [The review notes](reviews/README.md#joint-coverage-and-the-two-reductions) distinguish the decision procedure from the reduction that applies to every target.

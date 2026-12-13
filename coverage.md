@@ -92,29 +92,29 @@ The first answer is `yes`. The next two are `no` with a closed term, and the las
 
 ## Typing and search for arbitrary targets
 
-The [second-marker example](HP/Need.lean) rules out a target-only bound on the size of every necessary witness. [Theorem 12](paper.pdf#page=16) restores a finite bound for a given normal term and target. [The proof](HP/Replay.lean) selects arrow keys once for the whole derivation. The checker can then enumerate all needed [relation witnesses](HP/LinkList.lean). The [bounded derivation theorem](HP/Intermediate.lean) checks each intermediate judgment. It promises the existence of one bounded proof.
+The [second-marker example](HP/Need.lean) rules out a target-only bound on the size of every necessary witness. [Theorem 12](paper.pdf#page=16) restores a finite bound for a given normal term and target. [The proof](HP/Replay.lean) selects arrow keys once for the whole derivation. The original checker can then enumerate all needed [relation witnesses](HP/LinkList.lean). The [bounded derivation theorem](HP/Intermediate.lean) checks each intermediate judgment. It promises the existence of one bounded proof.
 
 ```lean
 import HP
 open HP HP.Decision HP.Fixed
 def B := Ty.arr (.p 1) (.arr .top .top)
 #eval width (Need.term 0) Need.goal
-#eval test (Need.term 0) Need.goal
+#eval Constraint.test (Need.term 0) Need.goal
 #eval search (.arr B B) 0
 #eval investigate (.arr B B) 1
 ```
 
 These give `10`, `true`, `none` and the counterexample $\lambda z x.z(\lambda u.x\,u)$. Width ten bounds the marker inputs in the first proof. Width one bounds the number of children in the last search. These bounds answer different questions.
 
-- [Fixed.test](HP/FixedDecision.lean) checks a term in the empty context. Success is sound on any term. Completeness requires beta-normal syntax. `decideFixed` takes that premise explicitly. [Finite permutations](HP/Trees.lean) have normal representatives preserving typing. This existence result does not normalize arbitrary lambda terms by running the checker.
-- [Fixed.search](HP/WidthSearch.lean) checks normal trees through height $\mathrm{rank}(A)+1$ at the supplied width. A returned term is a genuine counterexample. If width $n$ passes then every smaller width passes. [Theorem 13](paper.pdf#page=18) proves both the universal test and eventual discovery of an existing failure.
+- [Constraint.test](HP/Symbolic.lean) checks a term in the empty context. It agrees with [Fixed.test](HP/FixedDecision.lean) on normal inputs. Success is sound on any term. Completeness requires beta-normal syntax. `decideFixed` takes that premise explicitly. [Finite permutations](HP/Trees.lean) have normal representatives preserving typing. This existence result does not normalize arbitrary lambda terms by running the checker.
+- [Fixed.search](HP/WidthSearch.lean) checks normal trees through height $\mathrm{rank}(A)+1$ at the supplied width. A returned term is a genuine counterexample. If width $n$ passes then every smaller width passes. [Theorem 13](paper.pdf#page=19) proves both the universal test and eventual discovery of an existing failure.
 - [Fixed.investigate](HP/WidthSearch.lean) calls `solve` first. On an unsupported target, it returns a new counterexample if the width search finds one. It preserves `unsupported` if that search passes.
 
 ## Combined coverage decision
 
 [Theorem 14](paper.pdf#page=19) also bounds the test set by the span for types in which every intersection occurs positively. Count arrow domains on each path. A positive position has an even count. Each proper child then has a fixed list of input types whenever a nontrivial neutral result is required. The proof varies one child at a time. It gives a coverage criterion, without claiming a single tree that simultaneously matches all the new types.
 
-[Theorem 15](paper.pdf#page=20) checks a stronger property of an arrow. It lets the head take any list of arguments, including open terms. The test is exact for that property. Success implies coverage. Failure of that stronger test alone gives no answer about coverage.
+[Theorem 15](paper.pdf#page=21) checks a stronger property of an arrow. It lets the head take any list of arguments, including open terms. The test is exact for that property. Success implies coverage. Failure of that stronger test alone gives no answer about coverage.
 
 ```lean
 import HP
@@ -136,7 +136,7 @@ Here `two D` means $D\to\Omega\to\Omega$. The results are a counterexample, `yes
 
 ### Why several alternatives can be necessary
 
-The [worked example](paper.pdf#page=21) is now [proved in Lean](HP/Shape.lean) for every marker level. Take $B=p_2\to\Omega\to\Omega$ and $T=(\Omega\to\Omega)\to\Omega\to\Omega$. The type $(B\cap T)\to B$ covers every permutation. For a root with one child, project $B$ if the normal child is the new variable and $T$ if it is a lambda. For no children, project $B$. At two or more children the two lambdas suffice. The finite representative theorem lets us use these normal cases.
+The [worked example](paper.pdf#page=22) is now [proved in Lean](HP/Shape.lean) for every marker level. Take $B=p_2\to\Omega\to\Omega$ and $T=(\Omega\to\Omega)\to\Omega\to\Omega$. The type $(B\cap T)\to B$ covers every permutation. For a root with one child, project $B$ if the normal child is the new variable and $T$ if it is a lambda. For no children, project $B$. At two or more children the two lambdas suffice. The finite representative theorem lets us use these normal cases.
 
 A fresh free child has neither $p_2$ nor $\Omega\to\Omega$, so arbitrary arguments are too strong a test. The [program checks](checks/Samples.lean) confirm that `Uniform.resolve` reports `unsupported` at budgets zero and one. `Joint.assess` proves coverage here.
 
@@ -155,7 +155,7 @@ For a single declaration `D` and demands `ys`, use [decideGoals](HP/Alternatives
 
 ### Multiple children
 
-A row lists the demands from one [sequence of arrow choices](HP/Routes.lean) on the same head. [Proposition 17](paper.pdf#page=23) proves a decision by splitting the rows in every way. Either the tails of the selected rows cover all remaining children, or the heads of the other rows must cover every possible first child. Each split needs a successful test. At zero columns there must be an empty row.
+A row lists the demands from one [sequence of arrow choices](HP/Routes.lean) on the same head. [Proposition 17](paper.pdf#page=24) proves a decision by splitting the rows in every way. Either the tails of the selected rows cover all remaining children, or the heads of the other rows must cover every possible first child. Each split needs a successful test. At zero columns there must be an empty row.
 
 Under two declarations of $p_2$, let $L=\Omega\to\Omega$. Each column of the rows $(p_2,p_2)$ and $(L,L)$ passes separately. A variable followed by a lambda defeats both rows. Adding the two mixed rows covers every pair. See the [checked examples](checks/Audit.lean). The [earlier row checker](HP/Oracle.lean) assumes rows of the same length and admissible cells.
 
@@ -163,7 +163,7 @@ Under two declarations of $p_2$, let $L=\Omega\to\Omega$. Each column of the row
 
 [Theorem 18](paper.pdf#page=24) proves that a decision for one declaration and any finite list of alternative demands would decide coverage for every target. At each result arrow, the [algorithm](HP/Reduction.lean) tests the current number of arguments under every permutation and continues with one more binder. A given column always has one declaration. Conversely, the [encoding](HP/Embed.lean) turns any such list into a single common-type question. Only the one-child case can then need a choice of arrow.
 
-Use [Joint.assess](HP/Evidence.lean) for the finite table decision. It returns `none` when a cell fails the syntactic test. `Joint.combined n A` first tries the earlier procedure at width $n$. A Boolean answer is conclusive. A negative answer from the table decision itself supplies no term. Use `Deep.counterexample` to obtain a witness without choosing a width.
+Use [Joint.assess](HP/Evidence.lean) for the finite table decision. It returns `none` when a cell fails the syntactic test. `Joint.combined n A` first tries the earlier procedure at width $n$. A Boolean answer is conclusive. A negative answer from the table decision itself supplies no term. Use `Constraint.counterexample` to obtain a witness without choosing a width.
 
 ## Unrestricted coverage
 
@@ -191,8 +191,20 @@ Let $R=p_1\to q_9$, $D=(\Omega\to q_0)\cap R$ and $L=\Omega\to\Omega\to\Omega$. 
 
 ### Cost and remaining question
 
-For the three-demand example at $j=2$, the child list has budget three. It takes 1,083 candidate bodies to exhaust the full list of shapes. The equivalent single type has span four. An exhaustive direct run on that target would visit 2,439,742,884,633,287 candidates. [The count](paper.pdf#page=29) follows from the enumeration recurrence and is separate from the Lean correctness proof. The regression test for the encoded example uses `Deep.viaChildren`.
+For the three-demand example at $j=2$, the child list has budget three. It takes 1,083 candidate bodies to exhaust the full list of shapes. The equivalent single type has span four. An exhaustive direct run on that target would visit 2,439,742,884,633,287 candidates. [The count](paper.pdf#page=30) follows from the enumeration recurrence and is separate from the Lean correctness proof. The regression test for the encoded example uses `Deep.viaChildren`.
 
-The witness generator materializes finite lists. It tries width one and tags zero and one before the full bound, and skips impossible searches when a known head has no tag. The full list can still exhaust practical time or memory even on small examples. The proofs establish termination in Lean.
+The original witness generator materializes finite lists. It tries width one and tags zero and one before the full bound, and skips impossible searches when a known head has no tag. The full list can still exhaust practical time or memory even on small examples. The proofs establish termination in Lean.
 
-[The new search](HP/Universal.lean) tests the widest first sample directly, before generating witnesses. Finding a cheaper general way to search for successful witnesses remains useful. The decision for a single type also leaves the quantifier over an arbitrary infinite family and the requirement of unbounded exposed marker indices.
+[Both scans](HP/Solver.lean) retain the [shortcut for the widest first sample](HP/Universal.lean). The single-type decision still leaves the quantifier over an arbitrary infinite family and the requirement of unbounded exposed marker indices.
+
+## Symbolic marker search
+
+[Theorem 25](paper.pdf#page=30) removes the list of concrete marker witnesses. A link shares its result tag between both ends. The solver gives this tag a fresh name. It can take any value, including one in the target. [Matching](HP/Unify.lean) equates corresponding tags while separation adds disequations between the result and its children and across distinct children. [Elimination](HP/TagStore.lean) solves these requirements together. Two uses of the same binder must agree.
+
+[The head test](HP/HeadGuard.lean) only rejects impossible plans. For example, if the head is the marker's own binder, it must take exactly as many arguments as there are further leading lambdas. When the head comes from the older context, its [possible results](HP/Hints.lean) can fix the last domains in a chain. The [generator](HP/Generate.lean) tries the remaining shapes and visits orders until one works. It may still visit every permutation.
+
+[Proposition 28](paper.pdf#page=33) tests $\lambda f x.f x$. Put $T_{ijk}=q_i\to q_j\to q_k$. At $(T_{ijk}\to T_{jik})\to p_{d+1}$, a typing exists exactly when $d>0$ and all three tags differ. The [Lean proof](HP/SwapTest.lean) reduces the question to one related pair. At level one its domains would have to be $\Omega$. Above that level the two bare tags can be exchanged, provided they also avoid the terminal tag.
+
+[The coverage proof](HP/Solver.lean) preserves the first failing tree for each scan, including absence of a failure. In the [recorded runs](evidence/bench.md), the solver was faster in all seven paired rounds on the encoded three-demand example at $p_8$. On the small pool it was faster in one of seven rounds for direct search and four of seven for tables. On both pool scans its median was higher. These local measurements can fluctuate.
+
+Can constraints shared between positions rule out more orders before the solver tries them?
