@@ -1,6 +1,6 @@
 # TLCA 20 paper and verification policy
 
-Maintain the Lean verification of both of Tatsuta’s results. Preserve the symbolic checker and the unrestricted decisions for universal coverage and finite lists of child demands. The next research goal is to cut down the remaining search over shapes and child orders. Preserve soundness, completeness and the first failing tree. Include timings for successful and failing inputs, including slowdowns. Keep separate the question of quantifying over arbitrary infinite type families. Preserve all existing proofs and author credits. Separate established results, open questions and ideas that still need proof.
+Maintain the Lean verification of both of Tatsuta’s results. Preserve the unrestricted decisions for universal coverage and finite lists of child demands. Keep matching and the symbolic checker in agreement at every width, including the order of returned counterexamples. The next research goal is to prune unresolved shapes and symbolic orders earlier when several uses share a binder. Preserve the full generator where the proof still needs it. Include timings for successful and failing inputs, including slowdowns. Keep separate the question of quantifying over arbitrary infinite type families. Preserve all existing proofs and author credits. Separate established results, open questions and ideas that still need proof.
 
 ## Standing publication requirements
 
@@ -12,9 +12,15 @@ Maintain the Lean verification of both of Tatsuta’s results. Preserve the symb
 - Coordinate with current writers and check all branches, issues and pull requests before and after integration. Preserve work in progress. Never infer obsolescence from age alone. Keep unrelated material, secrets, third-party papers and build caches out of Git.
 - Publish authorized revisions to the public default branch of [this repository](https://github.com/mhenglein/TLCA-20-hereditary-permutations). Confirm the commit, public files, PDF, sources and links against the reviewed bytes. Do not submit elsewhere, contact other researchers or change authorship without separate authorization.
 
+## Matching checkpoint
+
+[Proof commit c70c913b](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/c70c913b0b618fc3be1ba63c9da68894d594e6c8) contains the [decision procedures](HP/Matching.lean), [closed marker test](HP/HeadMatch.lean), [least link width](HP/Fan.lean), [concrete matching](HP/KeyMatch.lean), [symbolic matching](HP/Connect.lean) and [30 paired measurements](evidence/matching.md). Its [receipt](evidence/verification.json) covers 106 modules, 4,550 declarations and 539 exact axiom checks. See the [review](reviews/README.md#matching-the-children) and [paper history](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commits/main/paper.tex).
+
+On 13 December 2026 the integration review found a single public branch, `main`, and no open issues or pull requests. No branch or issue needed cleanup. The [paper](paper.pdf) links directly to declarations at the proof commit. Keep publishing the editable LaTeX, PDF and ZIP together when updating any results.
+
 ## Constraint solver checkpoint
 
-[Proof commit 13fecfb3](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/13fecfb3be9c559c6628257317155e5881ca7b58) contains the [solver](HP/Solver.lean), [symbolic typing](HP/Symbolic.lean), [exchange criterion](HP/SwapTest.lean) and [measurement suite](evidence/bench.md). The [verification receipt](evidence/verification.json) covers 97 modules, 4,065 declarations and 460 exact axiom checks. See the [internal reviews](reviews/README.md#symbolic-marker-search) and the [publication history](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commits/main/paper.tex).
+[Proof commit 13fecfb3](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/13fecfb3be9c559c6628257317155e5881ca7b58) contains the [solver](HP/Solver.lean), [symbolic typing](HP/Symbolic.lean), [exchange criterion](HP/SwapTest.lean) and [measurement suite](evidence/bench.md). The [verification receipt](https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/13fecfb3be9c559c6628257317155e5881ca7b58/evidence/verification.json) covers 97 modules, 4,065 declarations and 460 exact axiom checks. See the [internal reviews](reviews/README.md#symbolic-marker-search) and the [publication history](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commits/main/paper.tex).
 
 On 13 December 2026 the integration check found only public `main`, with no open issues or pull requests. There was nothing to delete or close. The paper revision pins its proof links to the commit above. The ZIP contains the standalone LaTeX and build command.
 

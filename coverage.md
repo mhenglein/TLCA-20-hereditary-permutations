@@ -207,4 +207,13 @@ The original witness generator materializes finite lists. It tries width one and
 
 [The coverage proof](HP/Solver.lean) preserves the first failing tree for each scan, including absence of a failure. In the [recorded runs](evidence/bench.md), the solver was faster in all seven paired rounds on the encoded three-demand example at $p_8$. On the small pool it was faster in one of seven rounds for direct search and four of seven for tables. On both pool scans its median was higher. These local measurements can fluctuate.
 
-Can constraints shared between positions rule out more orders before the solver tries them?
+## Matching the children
+
+[Theorem 29](paper.pdf#page=34) gives the same answers as the constraint solver at **each** width. The conclusion includes the first failing child and the first closed counterexample. [Matching.test](HP/Matching.lean) is sound on every input. Completeness for typing assumes beta-normal form. There is no such input restriction on the target of either coverage decision.
+
+- For a closed normal marker abstraction, [read the head indices](HP/HeadMatch.lean). Check arity and width. If more than one level remains, recursively match the child indices to the newly bound positions. The first level alone ignores children. For example, $\lambda xab.x\,b\,b$ has marker type $p_d$ exactly for $d=1$. Lean proves the full equivalence in `repeated_iff`.
+- For an older head, [trace the available arrows](HP/MatchPlan.lean). Direct use of the marker binder at a nonempty demand fixes its type. An independent route can pair its result with itself. Recheck the entire body so that repeated uses agree. One unresolved route keeps the full search.
+- Concrete endpoints [match by terminal tag](HP/KeyMatch.lean). At positive child depth separation makes the matching unique. At depth zero all children are $\Omega$, and multiplicities matter. The largest chain length anywhere in either endpoint is [the exact width](HP/Fan.lean) for a related pair. Thus `Matching.related d X Y` decides the relation at depth $d$ without a width argument.
+- A symbolic endpoint may contain two names whose values coincide. [Edge matching](HP/EdgeMatch.lean) tries unused partners and checks consistency after each edge. [Lifting the matching](HP/Connect.lean) accounts for repeated values. The [continuation proof](HP/Under.lean) justifies testing rigid tags literally.
+
+The [paired measurements](evidence/matching.md) include negative tests and slowdowns. It remains open here how to reduce the choices for unresolved routes and limit the number of candidate trees.

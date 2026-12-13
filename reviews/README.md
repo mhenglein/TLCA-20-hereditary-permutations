@@ -128,7 +128,7 @@ The [solver revision](https://github.com/mhenglein/TLCA-20-hereditary-permutatio
 
 An independent internal mathematical and Lean review examined [elimination](../HP/TagStore.lean), allocation and shared valuations, the order of both projections, separation across children, hints and the passage from bounded derivations to the unrestricted [coverage tests](../HP/Solver.lean). A second pass checked the necessary head condition, permutation traversal with duplicates, exchange criterion and benchmark boundaries. The reviewer found no soundness or completeness defect. We clarified the older list algorithm in Sections 7 and 8. The head test is only a necessary condition. Even with early exit, the solver can try factorially many orders.
 
-The [clean audit](../evidence/verification.json) covers 97 modules, 4,065 declarations and 460 exact axiom checks. We removed indirect uses of choice found during development. Of the 102 added named checks, 17 require no axioms, 20 use only `propext` and 65 use `propext` and `Quot.sound`. The five previous named dependencies on `Classical.choice` are unchanged. Both kernel replays passed. The committed archive matched all 103 input hashes.
+The [clean audit](https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/13fecfb3be9c559c6628257317155e5881ca7b58/evidence/verification.json) covers 97 modules, 4,065 declarations and 460 exact axiom checks. We removed indirect uses of choice found during development. Of the 102 added named checks, 17 require no axioms, 20 use only `propext` and 65 use `propext` and `Quot.sound`. The five previous named dependencies on `Classical.choice` are unchanged. Both kernel replays passed. The committed archive matched all 103 input hashes.
 
 A clean build of that archive passed [the samples](../checks/Samples.lean) with warnings as errors. On 1,296 targets, the Boolean answers and first counterexamples agreed pointwise. The six README evaluations gave five alternating Booleans starting with `true`, then a width-three counterexample. We reran all 34 case and algorithm combinations once from the archive and checked the answers against the recorded warm-ups. The [timing data](../evidence/bench.md) include two slower scans and six solver-only cases. Wall-clock measurements and pool counts are separate from the proofs.
 
@@ -137,3 +137,73 @@ The [benchmark validator](../scripts/bench.py) rejected copies with a missing ro
 A separate internal reader read the mathematics before examining all 12 new modules and the benchmark evidence. They asked us to distinguish a symbolic pair passed to the continuation from the concrete pair in the logical conclusion of [the generation theorem](../HP/Generate.lean). Section 14.1 now gives the exact predicate after valuation, and Lemma 27 quantifies over concrete types. This reflects the two different uses in [the generator specification](../HP/Pattern.lean).
 
 The 37-page article preserves all earlier theorem, lemma, proposition, corollary, definition, example and proof environments and all eight bibliography entries. The declaration guide has 221 links to the audited revision, including all 184 former entries. We checked each source line and PDF link, rendered and inspected all pages, and checked the affected pages again after edits. The standalone ZIP rebuilt the PDF byte for byte with Tectonic 0.17.0. The paper, formalization and reviews are internal work.
+
+## Matching the children
+
+The [matching revision](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/c70c913b0b618fc3be1ba63c9da68894d594e6c8) refines [the earlier constraint solver](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/9708e58846f773fadc5e9c8749b94a3e32db49ed). The unrestricted theorem and Tatsuta's characterization are unchanged. This is internal review, separate from external peer review.
+
+Two independent internal readers examined the mathematics before opening the implementation. The proof review checked isolation and cancellation of unused domains, the converse construction, multiset matching, lifting through valuations and fallback. It found no soundness defect. In response we named both optional-result equalities in the appendix, linked the definition of the least width and made the all-routes condition explicit.
+
+The editorial review checked the mathematical scope and the 30 paired cases. It recommended repeating the closedness, normality and depth hypotheses in Proposition 30 and stating the positive length in the reversal example. We made both changes. The reader also flagged the previous paper, proof links and receipt still present during review. The publication uses the new proof pin throughout the LaTeX and PDF and checks the matching source archive.
+
+The first axiom pass revealed an indirect use of classical choice through a library permutation theorem. The [index test](../HP/HeadMatch.lean) now consumes one index at a time using cancellation. [The concrete proof](../HP/KeyMatch.lean) recovers the exact ordered list. [The symbolic proof](../HP/Connect.lean) lifts the order of occurrences through an arbitrary valuation. [The audit](../checks/Audit.lean) checks a continuation that forces backtracking, a false identification of separated names, repeated and nested tags, duplicate top domains, width failure and repeated child indices.
+
+A clean build on Lean 4.33.1 checked 4,550 declarations and 539 named axiom sets. The original 460 sets agree byte for byte. Each of the 79 additions uses at most `propext` and `Quot.sound`. The initial time limit expired during replay after the build and audit passed. We reran the checker on a copy of that fresh build after comparing all inputs. Kernel replay covered 106 modules and the imported closure in a fresh environment. [The receipt](../evidence/verification.json) records hashes for 112 inputs. We checked the hashes against a Git archive of the proof commit.
+
+[The sample comparison](../checks/Samples.lean) checks both coverage decisions and exact first counterexamples on 1,296 targets. It also compares 36 nested terms at three widths and two marker levels. [The benchmark validator](../scripts/matching.py) checks all 480 records in the paired run plus eight matching-only control observations. We tested rejection of missing, duplicated, reordered and incorrect records. The full repeated-child control reached the 20-second process limit on the baseline and was excluded from the pairs.
+
+The revised article retains every earlier theorem, proposition, lemma, corollary, definition, example and proof environment, every citation and all eight bibliography entries. The guide preserves the previous 221 declaration targets and adds 33. We checked the page references, declaration links and timings, inspected all 41 pages and verified a byte-identical rebuild of the standalone source with Tectonic 0.17.0.
+
+## Normal spine draft
+
+We compared the separate `NormalCheck.lean` draft (SHA-256 `6112595508b52005573e4455d0b5e4895ccd166c7fa0f748fbbf0a8b4bd58c36`) with the matching revision. We ran Lean 4.33.1 on a byte-identical copy. We left the original in place and imported no draft code.
+
+* The induction in `Neutral.apps_var` fixes the head before applying the next argument. [Normality](../HP/Track.lean) and [the existing closure lemmas](../HP/Trees.lean) already cover this result. Appending the last argument gives a direct version with ordinary list membership below.
+* The proposed `component_iff` fails for a whole intersection. The empty [projection](../HP/Meta.lean) selects the intersection itself, but a search for leaves skips it. The draft includes the top type among its leaves. [The checker](../HP/Checker.lean) discharges top separately. The corrected equivalence below characterizes projection to a target that occurs in its own list of required components.
+* The draft uses reflexivity for an equality that needs a proof about the application spine. It also skips marker introduction on lambdas. The last example checks the identity at the first marker using [the verified checker](../HP/Matching.lean).
+
+We found no missing dependency of the decision proof. These examples are separate checks outside the declaration counts above. After `lake build`, save the block as `SpineCheck.lean` and run `lake env lean -DwarningAsError=true SpineCheck.lean`.
+
+```lean
+import HP
+open HP HP.Fixed HP.Decision HP.Tm
+
+example (i m : Nat) (ts : List Tm) (h : ∀ t ∈ ts, Normal t) :
+    Headed (apps (var i) ts) ∧ Normal (apps (var i) ts) ∧
+    Normal (lams m (apps (var i) ts)) := by
+  have v : Headed (apps (var i) ts) ∧ Normal (apps (var i) ts) := by
+    induction ts using snocInd with
+    | nil => exact ⟨trivial,trivial⟩
+    | snoc ts a ih =>
+      have u := ih (fun _ p => h _ (List.mem_append_left _ p))
+      rw [apps_single]
+      exact ⟨trivial,u.1,u.2,h a (by simp)⟩
+  exact ⟨v.1,v.2,normal_lams m v.2⟩
+
+example : Proj [] (.meet .top .top) (.meet .top .top) := .nil
+example : Ty.meet .top .top ∉ parts (.meet .top .top) := by decide
+
+example (C A : Ty) :
+    A ∈ parts C ↔ A ∈ parts A ∧ ∃ p, Proj p C A := by
+  constructor
+  · induction C with
+    | top => intro h; cases h
+    | q | p | arr =>
+      intro h
+      cases List.mem_singleton.mp h
+      exact ⟨List.mem_cons_self,[],.nil⟩
+    | meet X Y x y =>
+      intro h
+      rcases List.mem_append.mp h with a | b
+      · obtain ⟨m,p,g⟩ := x a
+        exact ⟨m,_,.fst g⟩
+      · obtain ⟨m,p,g⟩ := y b
+        exact ⟨m,_,.snd g⟩
+  · rintro ⟨m,p,g⟩
+    induction g with
+    | nil => exact m
+    | fst _ ih => exact List.mem_append_left _ (ih m)
+    | snd _ ih => exact List.mem_append_right _ (ih m)
+
+example : Has [] (lam (var 0)) (.p 0) := Matching.sound (by decide)
+```

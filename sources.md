@@ -58,3 +58,9 @@ The coverage question fixes one type and quantifies over all closed hereditary p
 [Section 14](paper.pdf#page=30) gives an alternative implementation of the project’s fixed-term and coverage tests in Tatsuta’s calculus. It adds [equation elimination](HP/TagStore.lean), [generation with constraints](HP/Generate.lean), [head restrictions](HP/HeadGuard.lean) and a [proof of agreement](HP/Solver.lean). The [exchange criterion](HP/SwapTest.lean) follows from the original rules. We make no claim of priority for constraint solving or for these deductions.
 
 The [benchmarks](evidence/bench.md) measure the Lean evaluator. The timing and counting arguments are separate from the machine-checked proofs. The checker avoids enumeration of concrete tags. The remaining choices of shapes and orders can be expensive.
+
+## Matching the children
+
+[Section 15](paper.pdf#page=34) refines the preceding algorithm. The [closed marker test](HP/HeadMatch.lean) follows the active-prefix and separation argument used to verify Tatsuta's correspondence. The [exact width of a given link](HP/Fan.lean) is separate from the bound on the size of a failing tree. The [matching theorem](HP/Matching.lean) relates implementations at every width. These are project deductions within the same type system. They do not change the attribution of Problem 20.
+
+The [comparison with the symbolic solver](evidence/matching.md) includes a separate time-limited control. Its timings are observations from one shared machine. The [Lean tests](checks/Samples.lean) and theorem proofs are independent of the measured times.

@@ -24,7 +24,7 @@
 \newcommand{\Nat}{\mathbb N}
 \newcommand{\To}{\longrightarrow_\beta^*}
 \newcommand{\term}[1]{\texttt{#1}}
-\newcommand{\lean}[3]{\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/13fecfb3be9c559c6628257317155e5881ca7b58/HP/#1.lean\#L#2}{\texttt{#3}}}
+\newcommand{\lean}[3]{\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/c70c913b0b618fc3be1ba63c9da68894d594e6c8/HP/#1.lean\#L#2}{\texttt{#3}}}
 
 \title{Type characterization of hereditary permutations}
 \author{TLCA Problem 20 project}
@@ -45,8 +45,10 @@ of width and edge depth at most $n$. The width bound is sharp.
 The same construction decides whether finitely many alternative
 typing requirements together cover all possible children.
 We replace explicit lists of marker witnesses by a verified solver
-for equations and disequations on tags. It preserves the first
-counterexample found by each search.
+for equations and disequations on tags. Matching visible heads
+and terminal tags removes the search over orders for closed
+normal marker abstractions and for known concrete links. Both
+optimizations preserve the first counterexample.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -99,7 +101,9 @@ search (\cref{thm:symbolic}). We read the shape of a result from
 the head where possible, keep both ends of a link together and solve
 the tag constraints of all uses at once. \Cref{prop:exchange} gives
 a family where the order matters. \Cref{tab:bench} compares the
-two implementations.
+two implementations. We then show how to recover the order from
+the term or the required types, and how to handle names whose
+values are still unknown (\cref{thm:matching}).
 
 \section{Permutations and the type system}
 
@@ -2325,6 +2329,288 @@ The latter times ranged from $14$ to $643$ microseconds. These local
 observations measure the whole implementations. They establish
 neither a general speed ratio nor a complexity bound.
 
+\section{Determining the child order}\label{sec:matching}
+
+There are two ways to learn an order before trying permutations.
+In a closed normal abstraction the head of each visible child
+identifies its binder. When the two ends of a link are known, its
+child tags can play the same role. A symbolic tag requires more
+care, since distinct names may receive the same value.
+
+\begin{theorem}[Matching decision]\label{thm:matching}
+For every term, target and width $h$, the matching test gives the
+same answer as the fixed-width test of \cref{thm:symbolic}. Hence its
+two attempts are sound for all terms and complete on beta-normal
+terms. They preserve the first failing child for every finite list
+of demands and the first closed counterexample for every target,
+including absence in both cases. The sibling-table decision still
+decides $C(A)$ for every type $A$.
+\end{theorem}
+
+\subsection{Reading the order from the term}\label{sec:lead}
+
+Suppose $\lambda x.t$ is closed and beta-normal. To test it at
+$p_d$, $d>0$, examine $t$ with expected head $x$. At an observed
+node write the subterm as
+\[
+  \lambda y_1\ldots y_m.z\,u_1\cdots u_a .
+\]
+Check $m\le h$ and $a=m$. Return the identity of $z$ in the
+surrounding context, failing if $z$ is one of the $y_i$.
+At the root this identity must be $x$. If only one level remains,
+ignore all $u_j$. Otherwise visit them with one fewer level and
+require their returned identities to be a permutation of the
+$y_i$. A failed visit fails the whole test. With de Bruijn indices,
+a head at index $j\ge m$ returns $j-m$. The child indices must
+match $0,\ldots,m-1$ with their multiplicities. This takes one
+multiset comparison at each such node.
+
+\begin{proposition}[Visible heads]\label{prop:lead}
+Let $d>0$ and let $\lambda x.t$ be beta-normal with no free
+variables, so $t$ is scoped by $x$ alone. For every $h$ and
+every surrounding context, the preceding test succeeds exactly
+when the fixed-width predicate for $\lambda x.t:p_d$ holds.
+\end{proposition}
+
+\begin{proof}
+In a successful check we can drop the surrounding context from the
+body typing, keeping the declaration of $x$. The term uses no other
+external variable. For the induction keep the head declaration
+isolated, in the sense that no other declaration ends in a tag
+from its link. At the root it is the only declaration.
+
+At a positive level consider a link with $r\le h$ children. Removing
+the $m$ lambdas consumes $m\le r$ domains on the right. The remaining
+type ends in the parent's tag. The new declarations omit it, so
+isolation forces the expected head. Its type on the left has $r$
+domains, and $r-a=r-m$. The two unused suffixes are equal as types.
+At positive child depth, equal domain types share a tag and hence
+come from the same link by separation. At depth zero all pairs are
+$(\Omega,\Omega)$. Thus we can cancel the suffixes in both cases
+and label the $m$ active argument occurrences by distinct binder
+positions. When the children are observed, each corresponding
+declaration is isolated in the extended context. Its result tag is
+absent from the siblings and differs from the parent's result tag.
+The same argument applies recursively. Normality ensures that all
+these heads occur in the syntax itself.
+
+Conversely, at depth zero use $(\Omega,\Omega)$, which permits
+any term. At each observed node choose the child links recursively
+in argument order, taking tags above all previously chosen tags.
+The returned indices place these links in binder order. At the
+last observed level any bijection works. Use a fresh parent tag,
+apply the head to its arguments and introduce the $m$ lambdas.
+The bound holds because we used exactly $m$ domains. This constructs
+a witness for the predicate itself in every context giving the head
+its designated type.
+\end{proof}
+
+\begin{example}\label{ex:duplicate}
+The terms $\lambda xab.x\,b\,a$ and $\lambda xab.x\,b\,b$
+both pass at $p_1$ with $h=2$. At $p_2$ the lists of indices are
+$(0,1)$ and $(0,0)$. At $h\ge2$ the first passes and the second fails.
+Below width two both already fail the root bound. In particular,
+the second term has marker type $p_d$ exactly for $d=1$.
+\end{example}
+
+\subsection{Reading the order from the types}\label{sec:keys}
+
+For a type $X$ let $f(X)$ be the maximum length of a consecutive
+arrow chain starting at any subexpression, following codomains.
+Include length zero. If $X$ is a chain ending in a tag, its value
+is the maximum of its length and the values on its domains.
+
+\begin{lemma}[Least link width]\label{lem:fan}
+If $X\sim_d Y$, then $f(X)=f(Y)$ and
+$X\sim_d^h Y$ holds exactly for $h\ge f(Y)$.
+\end{lemma}
+
+\begin{proof}
+At level zero both values are zero. At the next level the two
+chains have equal length and their domains correspond by a
+permutation of child links. Apply induction to the child links
+and take the maximum with this common length. The same maximum
+is the least width permitting every child and the parent.
+\end{proof}
+
+\begin{proposition}[Concrete matching]\label{prop:key}
+Given concrete $X,Y,d,h$, one can decide $X\sim_d^h Y$ without
+branching over orders. Taking $h=f(Y)$ decides $X\sim_d Y$.
+\end{proposition}
+
+\begin{proof}
+At level zero test for $(\Omega,\Omega)$. At a positive level
+require chains of equal length at most $h$ ending in the same tag.
+Match each domain of the left chain to one unused domain of the
+right chain. At child depth zero all domains must be $\Omega$, so
+their multiplicities suffice. Otherwise take the first remaining
+domain with the same terminal tag. Recursively check the pair and
+remove that occurrence. Require exhaustion and check separation
+on the complete pairs, including exclusion of the parent's tag.
+
+Success supplies a permutation and all premises of the link rule,
+using symmetry for the orientation of the child pairs. Conversely,
+in any successful link at positive child depth the two domains of
+a pair have the same terminal tag. Different pairs have disjoint
+tag sets, so the selected occurrence is forced. At depth zero the
+occurrences are interchangeable. Induction proves completeness.
+The final assertion follows from \cref{lem:fan}.
+\end{proof}
+
+For $m\ge1$ put $X=q_1\to\cdots\to q_m\to q_0$ and let $Y$
+reverse just the $m$ domains. At level two the only matching pairs
+each $q_i$ with itself. Changing the last domain of $Y$ to
+$q_{m+1}$ leaves $q_1$ unmatched. A repeated terminal tag would
+also violate separation. This is the wider version of
+\cref{prop:exchange}.
+
+\subsection{Obtaining the ends of an open judgment}\label{sec:routes}
+
+For a marker on $\lambda x.t$ with an older head variable, assume
+$t$ has no leading lambda. Follow the components of that variable
+through the applications, retaining one route for every possible
+choice of arrow and result component. At the end of a successful
+route the offered component must be the right endpoint $Y$,
+since every positive endpoint has exactly one component, itself.
+For each domain $D$ consumed along the route use the following rules.
+\begin{enumerate}
+\item If the argument is $x$ and $D$ has a component, record its
+first component as the required left endpoint $X$. Indeed, $x$
+can offer only $X$.
+\item An older variable is independent of $X$. So is any argument
+whose demand has no components. Such a demand is built from
+$\Omega$ by intersections.
+\item In all other cases leave the dependence unresolved unless
+this route also records a required endpoint.
+\end{enumerate}
+If several uses record an endpoint, it suffices to keep the last
+one and check the entire body again. If no use depends on the
+binder, take $X=Y$. Use this shortcut only if every surviving
+route gives a pair. A single unresolved route retains the full search.
+
+\begin{lemma}[Candidate pairs]\label{lem:routes}
+If every surviving route gives a pair, restricting the marker
+check to these pairs preserves its truth under each valuation.
+An empty list then means failure.
+\end{lemma}
+
+\begin{proof}
+Each successful offer follows one route, by induction on the
+application spine. Taking components commutes with valuation.
+A required endpoint therefore has its recorded value in this
+witness. On an independent route every argument test still holds
+after replacing the binder type by $Y$. From $X\sim_d^h Y$ one
+obtains $Y\sim_d^h Y$ by induction, pairing each domain of $Y$
+with itself. Its tag set is contained in the original child
+pair's tag set, so separation persists. In the other direction
+each proposed pair must pass both the relation test and the
+original body check. This also enforces agreement at repeated
+uses of $x$.
+\end{proof}
+
+\subsection{Symbolic matching and correctness}\label{sec:edge}
+
+For a symbolic pair, comparing two different terminal names as
+constants could discard a solution. Instead take one left domain
+and choose an unused right domain. Try equal symbolic candidates
+once, deleting only one occurrence of the chosen value. Check
+this edge recursively, recording equalities of terminal tags.
+Test the accumulated store for consistency before trying the
+remaining domains. Impose separation on the completed matching.
+A failed continuation can return to an earlier choice. For example,
+let $q_s,q_t$ be fresh and compare the domains $(q_s,q_t)$ with
+$(q_1,q_2)$ under a continuation requiring $\rho(s)=2$. The
+first pairing in list order fails, whereas the other works if the
+parent tag is $q_0$ and $0,1,2$ are fixed.
+
+\begin{proof}[Proof of \cref{thm:matching}]
+At fixed incoming store and valuation the symbolic check is exact
+by induction on depth and the number of remaining domains.
+A chosen edge and a matching of the remainder give a permutation.
+Conversely, the first edge of a witnessing permutation points to
+an available occurrence. Deleting it preserves a matching of the
+remainder. Choosing another occurrence of the same symbolic type
+gives the same multiset of remaining domains. This argument
+lifts through valuation because mapping a list preserves its
+positions. The recursive checks enforce the child relations and
+the final separation test examines both ends of each pair.
+
+Carry the invariant of \cref{sec:store} with the extra requirement
+that success of the continuation implies $\rho(i)=i$ for $i<b$.
+The final continuation has this property and adjoining further
+conditions preserves it. Thus if all names in both endpoints are
+below $b$, \cref{prop:key} applies literally. Otherwise use symbolic
+matching. After each matched edge and before rechecking the body one may
+reject an inconsistent store by \cref{lem:store}. A successful continuation would already
+supply a model fixing those names.
+
+Now induct on the term as in \cref{thm:symbolic}. At a marker
+use \cref{prop:lead} when its abstraction is closed and normal.
+Otherwise use \cref{lem:routes} if applicable. If there is no such
+head trace or even one route is unresolved, retain the complete
+generator of \cref{lem:generate} with its necessary filters.
+All three cases implement the same predicate. At the empty context
+the target is fixed by the valuation. The two trials therefore
+agree separately with the symbolic test. Substituting equal
+Boolean answers at every visited tree leaves the first failure
+unchanged, and the reduction through sibling tables is unchanged.
+\end{proof}
+
+\subsection{Comparison with the constraint solver}\label{sec:matchtimes}
+
+\begin{table}[htbp]
+\centering
+\caption{Median microseconds per call on selected inputs. The last
+column counts the seven timed rounds in which matching was faster.}
+\label{tab:matching}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Input & Constraints & Matching & Wins\\
+\midrule
+Repeated child, $p_2$, width two only & $4\,415.24$ & $12.12$ & 7\\
+Four distinct children, $p_2$ & $4\,250.17$ & $17.57$ & 7\\
+Reversal, $m=4$ & $2\,745.79$ & $111.40$ & 7\\
+Reversal, $m=6$ & $1\,083\,112.29$ & $98.67$ & 7\\
+Missing tag, $m=6$ & $1\,309\,973.46$ & $77.71$ & 7\\
+Reversal with nested domains, $m=4$ & $156\,508.53$ & $1\,633.81$ & 7\\
+Incompatible uses of $x$ & $277.73$ & $362.49$ & 2\\
+Inner marker with a symbolic name & $537.35$ & $288.49$ & 4\\
+All $1\,296$ targets, direct scan & $34\,668.83$ & $44\,826.75$ & 4\\
+All $1\,296$ targets, sibling tables & $1\,887.62$ & $1\,913.38$ & 3\\
+Encoded \cref{ex:trio}, $j=8$ & $482\,336.04$ & $574\,911.92$ & 2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We repeated the protocol of \cref{sec:timing} with the constraint
+solver as baseline. Both columns of \cref{tab:matching} are from
+this new run. Except for the explicit width-two trial, the fixed-term
+rows include both the initial attempt and any retry. The first row
+uses the repeated index of \cref{ex:duplicate}. The next uses $\lambda xabcd.x\,d\,c\,b\,a$.
+For the reversals and the missing tag use
+$\lambda f x.f\,x:(X\to Y)\to p_2$ as in \cref{sec:keys}.
+The nested test substitutes $q_{2i-1}\to q_{2i}$ for each
+domain $q_i$ and uses $p_3$. The inner-marker case is
+\[
+  \lambda gxy.g\,(\lambda z.y)\,(y\,y)
+      : (p_1\to q_1\to q_0)\to p_2 .
+\]
+Here the outer witness supplies the type of $y$, whose terminal
+name is still symbolic when the inner marker is checked.
+
+Across all 30 paired cases matching had a lower median in 18.
+For the six-domain reversal the seven measured times ranged from
+$0.77$ to $1.51$ seconds for the baseline and from $84$ to $460$
+microseconds for matching. The direct scan had a higher median
+with matching despite four faster rounds. The paired count compares
+times within rounds, whereas the medians are computed separately.
+Both scans still accepted 76 types. The full test of the repeated
+child at $p_2$ was a separate control. The baseline process reached
+a 20-second limit before printing a result. We assign it no timing.
+These are observations on a shared machine, with considerable
+variation. They imply no uniform speedup.
+
 \section{Scope and further questions}\label{sec:refs}
 
 \subsection{Attribution and related work}
@@ -2344,9 +2630,8 @@ Altenkirch's Agda formalization \cite{altenkirch} concerns isomorphisms
 of simple types and uses typed normal forms.
 
 The results from \cref{thm:6} through \cref{cor:depth},
-\cref{ex:trio}, the symbolic decision of \cref{sec:constraints}
-and the algorithms
-are additional deductions in this project. A bounded literature
+\cref{ex:trio}, the algorithms and the refinements in
+\cref{sec:constraints,sec:matching} are additional deductions in this project. A bounded literature
 and code search found no exact prior Lean implementation. This does
 not establish priority. Codex developed the proofs and exposition.
 Separate internal mathematical and Lean reviews examined the definitions
@@ -2359,10 +2644,11 @@ on the variable. In \cref{thm:11} the same pair has successful
 derivations with arbitrarily large witnesses. The present bound
 limits the size of a failing tree. The search for intermediate
 types in a successful derivation still uses the tree itself.
-The solver eliminates the search over tag values. It can still
-try many chain lengths and all orders of a list of children. Can we
-propagate the constraints on the two ends early enough to restrict
-these orders by matching, while preserving shared uses of a variable?
+Matching eliminates order search in the cases of
+\cref{prop:lead,prop:key}. Open terms can still require guesses
+of chain lengths. A symbolic matching may visit every permutation.
+Can one detect impossible partial matchings earlier when several
+uses of a variable constrain different children?
 The number of candidate trees also grows quickly. We give no tight
 running-time bound.
 
@@ -2396,9 +2682,9 @@ core axioms. Finally, it replays the modules and runs Lean's bundled
 \toprule
 Check & Verified scope\\
 \midrule
-Project modules, including the root & 97\\
-Declarations, including generated ones & 4,065\\
-Exact named axiom checks & 460\\
+Project modules, including the root & 106\\
+Declarations, including generated ones & 4,550\\
+Exact named axiom checks & 539\\
 Admissions and project-defined axioms & 0\\
 \bottomrule
 \end{tabular*}
@@ -2408,13 +2694,14 @@ Tatsuta's two results, uniform finite approximation, the
 impossibility result for $\FHP$, the coverage decisions and the results from
 \cref{thm:11} through \cref{cor:depth}, including \cref{ex:trio},
 use at most \term{propext} and \term{Quot.sound}. The same bound holds
-for all 102 new named checks for the solver and exchange example.
+for the 102 checks for the constraint solver and the exchange example,
+and the 79 named checks for matching.
 Five named results also use
 \term{Classical.choice} for the unrestricted family criteria.
 See the
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/13fecfb3be9c559c6628257317155e5881ca7b58/checks/axioms.txt}{axiom list}
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/c70c913b0b618fc3be1ba63c9da68894d594e6c8/checks/axioms.txt}{axiom list}
 and the
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/13fecfb3be9c559c6628257317155e5881ca7b58/evidence/verification.json}{replay receipt}.
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/c70c913b0b618fc3be1ba63c9da68894d594e6c8/evidence/verification.json}{replay receipt}.
 
 \subsection{Scope of the verification}
 
@@ -2429,15 +2716,19 @@ allows erased free variables.
 
 \subsection{Using the decision procedures}
 
-In the \term{HP.Constraint} namespace, \term{test} checks a
+In the \term{HP.Matching} namespace, \term{test} checks a
 beta-normal term against a target. Use \term{counterexample} for
 universal coverage. It returns \term{none} for coverage and a closed
 normal counterexample otherwise. For a list of requests use
 \term{covers} for a Boolean result or \term{miss} to obtain a
 failing child. The alternative \term{viaChildren} returns a Boolean
-using the reduction through the sibling tables. The original
-versions in \term{HP.Fixed} and \term{HP.Deep} are available for
-comparison.
+using the reduction through the sibling tables. Use \term{related}
+for two given types at a supplied relation depth. The versions
+in \term{HP.Fixed}, \term{HP.Deep} and \term{HP.Constraint}
+remain available for comparison.
+In the entry for \cref{sec:matching} below, \term{miss\_same}
+and \term{counterexample\_same} equate the returned optional terms,
+including their identity on failure.
 The audit checks an example where the earlier table test stops at
 the admissibility check (\cref{ex:trio}).
 
@@ -2454,12 +2745,18 @@ it settles. It also compares the new and old counterexamples for
 each target. These comparisons do not enter the proofs.
 
 The
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/13fecfb3be9c559c6628257317155e5881ca7b58/checks/Bench.lean}{benchmark driver}
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/c70c913b0b618fc3be1ba63c9da68894d594e6c8/checks/Bench.lean}{benchmark driver}
 uses a monotone clock around each batch. The
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/13fecfb3be9c559c6628257317155e5881ca7b58/evidence/bench.md}{run instructions}
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/c70c913b0b618fc3be1ba63c9da68894d594e6c8/evidence/bench.md}{run instructions}
 give the inputs and separate control. To check the
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/13fecfb3be9c559c6628257317155e5881ca7b58/evidence/bench.csv}{raw measurements}
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/c70c913b0b618fc3be1ba63c9da68894d594e6c8/evidence/bench.csv}{raw measurements}
 and recompute the medians run \term{python3 scripts/bench.py}.
+For \cref{tab:matching} use the
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/c70c913b0b618fc3be1ba63c9da68894d594e6c8/checks/MatchBench.lean}{paired driver}
+and its
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/c70c913b0b618fc3be1ba63c9da68894d594e6c8/evidence/matching.md}{reproduction instructions}.
+The command \term{python3 scripts/matching.py} validates the
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/c70c913b0b618fc3be1ba63c9da68894d594e6c8/evidence/matching.csv}{matching data}.
 To rebuild this paper and its standalone source archive, run
 \term{python3 scripts/paper.py} with Tectonic~0.17.0.
 
@@ -2697,6 +2994,39 @@ to $C$ follows from \cref{sec:closure}.
 \item[\ref{sec:exchange}] \lean{SwapTest}{11}{eta\_iff},
 \lean{SwapTest}{40}{swap\_link},
 \lean{SwapTest}{92}{swap\_test}.
+\item[\ref{sec:matching}] \lean{Matching}{44}{trial\_same},
+\lean{Matching}{51}{test\_same},
+\lean{Matching}{54}{sound},
+\lean{Matching}{57}{complete},
+\lean{Matching}{77}{miss\_same},
+\lean{Matching}{86}{covers\_iff},
+\lean{Matching}{101}{counterexample\_same},
+\lean{Matching}{91}{viaChildren\_iff}.
+\item[\ref{sec:lead}] \lean{HeadMatch}{50}{indices\_iff},
+\lean{HeadMatch}{120}{lead\_iff},
+\lean{HeadMatch}{213}{read\_prefix},
+\lean{HeadMatch}{356}{build\_prefix},
+\lean{HeadMatch}{375}{lead\_marker\_iff},
+\lean{HeadMatch}{385}{lead\_typing},
+\lean{HeadMatch}{409}{flat\_iff},
+\lean{HeadMatch}{428}{repeated\_iff}.
+\item[\ref{sec:keys}] $f(X)$ is computed by \lean{Fan}{9}{fan}. See
+\lean{Fan}{59}{fan\_eq},
+\lean{Fan}{56}{shape\_iff},
+\lean{KeyMatch}{122}{matchAt\_of\_links},
+\lean{KeyMatch}{244}{linked\_iff},
+\lean{Matching}{13}{related\_iff}.
+\item[\ref{sec:routes}] \lean{MatchPlan}{24}{self\_link},
+\lean{MatchPlan}{147}{routes\_trace},
+\lean{MatchPlan}{241}{forced\_iff},
+\lean{MatchSearch}{21}{chooseLinks\_ok}.
+\item[\ref{sec:edge}] \lean{Under}{44}{viable\_ok},
+\lean{EdgeMatch}{167}{matchAt\_spec},
+\lean{Connect}{31}{lift\_iff},
+\lean{Connect}{90}{connect\_under},
+\lean{Connect}{142}{connect\_ok},
+\lean{Matching}{25}{accurate},
+\lean{MatchSearch}{115}{runMatch\_ok}.
 \end{description}
 \endgroup
 
