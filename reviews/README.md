@@ -27,3 +27,11 @@ Both reviewers checked the encoding with trailing blank cells, bounded simulatio
 - Tatsuta's argument via positive primitive recursive functions is [explained separately](../negative.md#tatsutas-proof). Lean verifies the non-enumerability conclusion by a different proof.
 
 The [statement checks](../checks/Audit.lean) and [kernel replay receipt](../evidence/verification.json) supply machine-checkable evidence alongside the reviews.
+
+## Additional review of arbitrary type families
+
+Both reviewers separately checked the [extension](../families.md). The mathematical reviewer first identified the risk that unbounded arrow widths or nested intersections might encode all the missing tests. They then checked the proof against this possibility. The comparison width varies with the individual arrow, while the failing closed term stays fixed for all the targets.
+
+The Lean reviewer checked [the weight bound](../HP/Width.lean), [transfer under marker introductions](../HP/Limits.lean) and [both implications for families](../HP/Families.lean). In particular, even a marker rule inside a typing cannot introduce an uncontrolled new binder on the unary chain. Its related types have the same weight and the old head bounds the result.
+
+Neither reviewer found an outstanding defect in these statements. Both stressed the need for the coverage hypothesis. Unbounded exposed markers alone do not make every target valid on all hereditary permutations. The theorem concerns the empty context, all targets taken together and Tatsuta's exact rules. It makes no assertion about other calculi or about deciding coverage.

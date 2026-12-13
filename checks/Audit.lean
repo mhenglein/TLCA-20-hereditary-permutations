@@ -25,6 +25,16 @@ example (R : Rules) (E : R.Effective) :
     ¬ (∀ t, Closed t → (R.Typable t ↔ Hereditary t)) := R.obstruction E
 example : (∀ d, Has [] infiniteTerm (.p d)) ∧ ¬ FiniteHP infiniteTerm := infinite_all
 
+-- This quantifies over arbitrary types. Only intersection paths expose a marker.
+example (A : Ty) (n : Nat) (h : ∀ t, Closed t → FiniteHP t → Has [] t A) :
+    Has [] (Family.bad n) A ↔ ∀ d path, Proj path A (.p d) → d+1 ≤ n :=
+  Family.common_exact h
+example (S : Ty → Prop) :
+    (∀ t, Closed t → ((∀ A, S A → Has [] t A) ↔ Hereditary t)) ↔
+    (∀ t, Closed t → Hereditary t → ∀ A, S A → Has [] t A) ∧
+    (∀ n, ∃ d, (∃ A path, S A ∧ Proj path A (.p d)) ∧ n ≤ d) :=
+  Family.family_iff S
+
 #print axioms HP.Head.unique
 #print axioms HP.tree_iff
 #print axioms HP.hereditary_iff
@@ -95,6 +105,23 @@ example : (∀ d, Has [] infiniteTerm (.p d)) ∧ ¬ FiniteHP infiniteTerm := in
 #print axioms HP.Turing.Presentation.enumerable
 #print axioms HP.Turing.Presentation.obstruction
 #print axioms HP.Turing.Presentation.fixed_type
+
+#print axioms HP.Family.link_weight
+#print axioms HP.Family.charge
+#print axioms HP.Family.transfer
+#print axioms HP.Family.endless_no_head
+#print axioms HP.Family.width_bound
+#print axioms HP.Family.wide_transfer
+#print axioms HP.Family.unary_transfer
+#print axioms HP.Family.chain_transfer
+#print axioms HP.Family.good
+#print axioms HP.Family.closed_bad
+#print axioms HP.Family.bad_exact
+#print axioms HP.Family.bad_fails
+#print axioms HP.Family.common_arrow
+#print axioms HP.Family.common_exact
+#print axioms HP.Family.necessary
+#print axioms HP.Family.family_iff
 
 open Lean in
 run_cmd do

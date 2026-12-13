@@ -31,4 +31,8 @@ The Lean development checks the two requested results. It does not attempt every
 
 A bounded search of the local checkout and GitHub's indexed Lean code found no matching implementation. The four GitHub code searches used `HereditaryPermutator`, `HereditaryPermutation`, the phrase `hereditary permutators` and `Tatsuta`. Each queried up to ten Lean files and returned zero results. Web searches combined both spellings with Lean, TLCA, formalization, proof assistants and Vial. Searches for cofinal or sparse families returned the depth characterization and Vial's related work. Index and naming limits preclude an absence or priority claim.
 
-The proofs and notes here were developed locally by Codex with separate internal review passes. No prior Lean proof was found to pin. The supplied development has its own [toolchain pin](lean-toolchain) and [replay evidence](evidence/verification.json). The exact subfamily criterion is presented as a deduction from the finite scheme method, without a novelty claim.
+The proofs and notes here were developed locally by Codex with separate internal review passes. No prior Lean proof was found to pin. The supplied development has its own [toolchain pin](lean-toolchain) and [replay evidence](evidence/verification.json). The exact subfamily criterion follows from the finite scheme method.
+
+## Further question about arbitrary targets
+
+The [additional family theorem](families.md) is separate from the proofs attributed to Tatsuta. It allows any set of target types in the original system and studies the markers reachable by intersection projections. We checked the report and searched for discussions of necessary marker types, unbounded families, arrow targets and intersection types for hereditary permutators. We did not find this criterion in the sources reviewed. We make no claim of priority or of a result for other assignment systems, extra subtyping rules or infinite derivations.
