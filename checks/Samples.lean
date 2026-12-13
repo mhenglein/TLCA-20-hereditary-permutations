@@ -92,4 +92,12 @@ def compareAll (A : Ty) : Bool :=
 #guard targets.all compareAll
 #eval targets.all compareAll
 
+-- Compare the actual counterexample term, including its order.
+def sameResult (A : Ty) : Bool :=
+  Constraint.viaChildren A == Deep.viaChildren A &&
+    Constraint.counterexample A == Deep.counterexample A
+
+#guard targets.all sameResult
+#eval targets.all sameResult
+
 end Sample

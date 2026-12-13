@@ -604,6 +604,154 @@ end
 #print axioms HP.Deep.Trio.need_marker
 #print axioms HP.Deep.Trio.encoded
 
+section
+-- Solver statements are checked directly against the typing judgments.
+open HP.Decision HP.Tm HP.Fixed
+example (s : Constraint.Store) (b : Nat) : s.possible b = true ↔
+    ∃ ρ, Constraint.Fixes b ρ ∧ s.Ok ρ := Constraint.Store.possible_iff
+example (t : Tm) (A : Ty) : Constraint.test t A = true → Has [] t A :=
+  Constraint.sound
+example (t : Tm) (A : Ty) (n : Fixed.Normal t) :
+    Has [] t A → Constraint.test t A = true := Constraint.complete n
+example (t : Tm) (A : Ty) (n : Fixed.Normal t) :
+    Constraint.test t A = Fixed.test t A := Constraint.same n
+example (R : List Joint.Request) :
+    Constraint.miss R = Deep.miss R := Constraint.miss_same R
+example (R : List Joint.Request) :
+    Constraint.covers R = true ↔ ∀ u, Tree 0 u → ∃ a ∈ R, Has [a.1] u a.2 :=
+  Constraint.covers_iff
+example (A : Ty) :
+    Constraint.counterexample A = Deep.counterexample A := Constraint.counterexample_same A
+example (A : Ty) : Constraint.counterexample A = none ↔
+    ∀ t, Closed t → Hereditary t → Has [] t A := Constraint.counterexample_iff
+example (A : Ty) : Constraint.viaChildren A = true ↔
+    ∀ t, Closed t → Hereditary t → Has [] t A := Constraint.viaChildren_iff
+example (A : Ty) (t : Tm) (h : Constraint.counterexample A = some t) :
+    Counter A t ∧ Fixed.Normal t ∧
+      ∃ u, t = lam u ∧ TreeAt (span A) (span A) 0 u := Constraint.counterexample_some h
+example (i j k d : Nat) :
+    Constraint.test Constraint.Example.eta (Constraint.Example.target i j k d) = true ↔
+      0 < d ∧ i ≠ j ∧ i ≠ k ∧ j ≠ k := Constraint.Example.swap_test
+#guard Constraint.Store.possible {eqs := [(0,4),(2,4)], neqs := [(1,2)]} 2
+#guard !Constraint.Store.possible {eqs := [(0,4),(2,4)], neqs := [(0,2)]} 2
+#guard !Constraint.Store.possible {eqs := [(0,4),(1,4)]} 2
+#guard Constraint.test Constraint.Example.eta (Constraint.Example.target 1 2 0 15)
+#guard !Constraint.test Constraint.Example.eta (Constraint.Example.target 1 2 0 0)
+#guard !Constraint.test Constraint.Example.eta (Constraint.Example.target 1 1 0 15)
+#guard !Constraint.test Constraint.Example.eta (Constraint.Example.target 1 2 2 15)
+#guard !Constraint.test (lam (app (var 0) (var 0))) (.p 15)
+#guard Constraint.test (Need.term 3) Need.goal
+#guard Constraint.viaChildren (Joint.encode Deep.Trio.D (Deep.Trio.demands 7))
+#guard Constraint.covers (Joint.goals Deep.Trio.D (Deep.Trio.demands 1))
+#guard !Constraint.covers (Joint.goals Deep.Trio.D [Deep.Trio.W,Deep.Trio.R])
+#guard !Constraint.covers []
+#guard Constraint.counterexample Need.goal == some (lam (cap 0 3))
+#guard Constraint.counterexample (.meet .top (.p 47)) == none
+end
+
+#print axioms HP.Constraint.Store.possible_iff
+#print axioms HP.Constraint.Agree.down
+#print axioms HP.Constraint.Stable.up
+#print axioms HP.Constraint.Stable.and
+#print axioms HP.Constraint.Stable.change
+#print axioms HP.Constraint.Spec.up
+#print axioms HP.Constraint.Spec.change
+#print axioms HP.Constraint.Checks.change
+#print axioms HP.Constraint.Checks.both
+#print axioms HP.Constraint.yes
+#print axioms HP.Constraint.impossible
+#print axioms HP.Constraint.no
+#print axioms HP.Constraint.any_spec
+#print axioms HP.Constraint.every_check
+#print axioms HP.Constraint.add_ok
+#print axioms HP.Constraint.eq_ok
+#print axioms HP.Constraint.ne_ok
+#print axioms HP.Constraint.fresh_spec
+#print axioms HP.Constraint.finish_spec
+#print axioms HP.Constraint.sat_iff
+#print axioms HP.Constraint.fitsBound
+#print axioms HP.Constraint.Fits.up
+#print axioms HP.Constraint.Ready.up
+#print axioms HP.Constraint.FitsAll.up
+#print axioms HP.Constraint.fits_chain
+#print axioms HP.Constraint.Fits.split
+#print axioms HP.Constraint.Fits.part
+#print axioms HP.Constraint.val_id
+#print axioms HP.Constraint.val_tags
+#print axioms HP.Constraint.pair_tags
+#print axioms HP.Constraint.val_parts
+#print axioms HP.Constraint.val_chain
+#print axioms HP.Constraint.agree_val
+#print axioms HP.Constraint.agree_ctx
+#print axioms HP.Constraint.agree_pair
+#print axioms HP.Constraint.agree_list
+#print axioms HP.Constraint.unify_ok
+#print axioms HP.Constraint.Ready.tags
+#print axioms HP.Constraint.avoid_ok
+#print axioms HP.Constraint.disjoint_ok
+#print axioms HP.Constraint.apart_ok
+#print axioms HP.Constraint.Shape.rel
+#print axioms HP.Constraint.Shape.symm
+#print axioms HP.Constraint.Shape.of_short
+#print axioms HP.Constraint.meaning_pair
+#print axioms HP.Constraint.meaning_out_sound
+#print axioms HP.Constraint.meaning_sound
+#print axioms HP.Constraint.meaning_arr_out
+#print axioms HP.Constraint.meaning_meet
+#print axioms HP.Constraint.meaning_top
+#print axioms HP.Constraint.small_meaning
+#print axioms HP.Constraint.meaning_complete
+#print axioms HP.Constraint.erase_val
+#print axioms HP.Constraint.blank_ok
+#print axioms HP.Constraint.skeleton_ok
+#print axioms HP.Constraint.layouts_ok
+#print axioms HP.Constraint.family_cons
+#print axioms HP.Constraint.collect_spec
+#print axioms HP.Constraint.pair_join
+#print axioms HP.Constraint.ready_join
+#print axioms HP.Constraint.permute_eq
+#print axioms HP.Constraint.arrange_spec
+#print axioms HP.Constraint.block_spec
+#print axioms HP.Constraint.align_ext
+#print axioms HP.Constraint.admits_iff
+#print axioms HP.Constraint.select_spec
+#print axioms HP.Constraint.generate_spec
+#print axioms HP.Constraint.component_tags
+#print axioms HP.Constraint.single
+#print axioms HP.Constraint.balance_aux
+#print axioms HP.Constraint.balance_ok
+#print axioms HP.Constraint.allowed_chain
+#print axioms HP.Constraint.allowed_of_typed
+#print axioms HP.Constraint.trace_ok
+#print axioms HP.Constraint.suffix_ok
+#print axioms HP.Constraint.hint_ok
+#print axioms HP.Constraint.admits_typed
+#print axioms HP.Constraint.provide_ok
+#print axioms HP.Constraint.in_image
+#print axioms HP.Constraint.slot_ok
+#print axioms HP.Constraint.apply_ok
+#print axioms HP.Constraint.binder
+#print axioms HP.Constraint.marker
+#print axioms HP.Constraint.intro_ok
+#print axioms HP.Constraint.search_ok
+#print axioms HP.Constraint.trial_iff
+#print axioms HP.Constraint.sound
+#print axioms HP.Constraint.complete
+#print axioms HP.Constraint.test_iff
+#print axioms HP.Constraint.same
+#print axioms HP.Constraint.scan_same
+#print axioms HP.Constraint.list_same
+#print axioms HP.Constraint.miss_same
+#print axioms HP.Constraint.miss_some
+#print axioms HP.Constraint.covers_iff
+#print axioms HP.Constraint.viaChildren_iff
+#print axioms HP.Constraint.counterexample_same
+#print axioms HP.Constraint.counterexample_iff
+#print axioms HP.Constraint.counterexample_some
+#print axioms HP.Constraint.Example.eta_iff
+#print axioms HP.Constraint.Example.swap_link
+#print axioms HP.Constraint.Example.swap_test
+
 open Lean in
 run_cmd do
   let env ← getEnv

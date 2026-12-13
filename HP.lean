@@ -10,3 +10,4 @@ import HP.Evidence
 import HP.Embed
 import HP.Sharp
 import HP.Trio
+import HP.SwapTest
