@@ -5,15 +5,20 @@ import HP.Bounded
 namespace HP.Decision
 open Tm
 
+section
+variable {α : Type} [BEq α]
+
 /-- Pick a label and delete exactly one occurrence before continuing. -/
-def orders : Nat → List Nat → List (List Nat)
+def orders : Nat → List α → List (List α)
   | 0, _ => [[]]
-  | m+1, xs => xs.flatMap fun j =>
+  | m+1, xs => xs.eraseDups.flatMap fun j =>
       (orders m (xs.erase j)).map (List.cons j)
 
-/-- Direct proof for natural labels. This avoids a choice dependency
+variable [LawfulBEq α]
+
+/-- Direct proof for decidable labels. This avoids a choice dependency
     in the general library lemma for erasing a list member. -/
-theorem take_label {xs : List Nat} {j : Nat} (e : j ∈ xs) : xs.Perm (j::xs.erase j) := by
+theorem take_label {xs : List α} {j : α} (e : j ∈ xs) : xs.Perm (j::xs.erase j) := by
   induction xs with
   | nil => cases e
   | cons x xs ih =>
@@ -24,11 +29,11 @@ theorem take_label {xs : List Nat} {j : Nat} (e : j ∈ xs) : xs.Perm (j::xs.era
       have q := ih ((List.mem_cons.mp e).resolve_left (fun d => b (beq_iff_eq.mpr d.symm)))
       exact (q.cons x).trans (.swap _ _ _)
 
-theorem tail_len {xs : List Nat} {j : Nat} (e : j ∈ xs) (a : xs.length = m+1) :
+theorem tail_len {xs : List α} {j : α} (e : j ∈ xs) (a : xs.length = m+1) :
     (xs.erase j).length = m :=
   Nat.succ.inj ((take_label e).length_eq.symm.trans a)
 
-theorem orders_iff (len : xs.length = m) :
+theorem orders_iff {xs ys : List α} (len : xs.length = m) :
     ys ∈ orders m xs ↔ List.Perm ys xs := by
   induction m generalizing xs ys with
   | zero =>
@@ -36,6 +41,7 @@ theorem orders_iff (len : xs.length = m) :
     simp [orders]
   | succ m ih =>
     rw [orders,List.mem_flatMap]
+    simp only [List.mem_eraseDups]
     constructor
     · rintro ⟨j,h,g⟩
       obtain ⟨zs,e,rfl⟩ := List.mem_map.mp g
@@ -47,6 +53,8 @@ theorem orders_iff (len : xs.length = m) :
         have e : j ∈ xs := p.mem_iff.mp List.mem_cons_self
         have q := (p.trans (take_label e)).cons_inv
         exact ⟨j,e,List.mem_map.mpr ⟨js,(ih (tail_len e len)).mpr q,rfl⟩⟩
+
+end
 
 abbrev Visit (α : Type) := (α → Option Tm) → Option Tm
 

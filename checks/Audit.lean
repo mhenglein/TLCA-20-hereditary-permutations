@@ -257,6 +257,69 @@ end
 #print axioms HP.Decision.solve_no
 #print axioms HP.Decision.solve_complete
 
+section
+open Fixed Decision Tm
+
+example (A : Ty) (t : Tm) (n : Normal t) :
+    Has [] t A ↔ Small A (width t A) [] t A := intermediate_iff n
+example (A : Ty) (t : Tm) (n : Normal t) :
+    test t A = true ↔ Has [] t A := test_iff n
+example (A : Ty) : (∀ t, Closed t → Hereditary t → Has [] t A) ↔
+    ∀ n, search A n = none := coverage_iff
+example (A : Ty) : (∃ t, Closed t ∧ Hereditary t ∧ ¬ Has [] t A) ↔
+    ∃ n t, search A n = some t := failure_iff
+example (A : Ty) (n : Nat) (t : Tm) (h : search A n = some t) :
+    Closed t ∧ FiniteHP t ∧ ¬ Has [] t A := (search_some h).1
+
+private def nested := Ty.arr (.p 1) (.arr .top .top)
+private def question := Ty.arr nested nested
+#guard width (Need.term 0) Need.goal == 10
+#guard test (Need.term 0) Need.goal
+#guard !(trial 0 2 (Need.term 0) Need.goal)
+#guard search question 0 == none
+#guard investigate question 1 == .no (lam (unary (unary (var 0))))
+#guard test Decision.identity (.meet (.p 2) (.p 0))
+#guard !(test (lam (app (var 0) (var 0))) (.p 0))
+#guard test (lam (app (var 0) (var 0))) (.arr (.arr .top (.q 4)) (.q 4))
+#guard search (.arr .top .top) 1 == none
+end
+
+#print axioms HP.Fixed.name_inj
+#print axioms HP.Fixed.fixed
+#print axioms HP.Fixed.distinct_bound
+#print axioms HP.Fixed.Short.depth
+#print axioms HP.Fixed.shrink_link
+#print axioms HP.Fixed.possible_link
+#print axioms HP.Fixed.run_sound
+#print axioms HP.Fixed.breadth_link
+#print axioms HP.Fixed.intro_plan
+#print axioms HP.Fixed.replay
+#print axioms HP.Fixed.complete
+#print axioms HP.Fixed.links_iff
+#print axioms HP.Fixed.valid_links
+#print axioms HP.Fixed.trial_sound
+#print axioms HP.Fixed.test_sound
+#print axioms HP.Fixed.test_iff
+#print axioms HP.Fixed.decideFixed
+#print axioms HP.Fixed.Short.names
+#print axioms HP.Fixed.Within.link
+#print axioms HP.Fixed.Small.within
+#print axioms HP.Fixed.Small.typed
+#print axioms HP.Fixed.run_small
+#print axioms HP.Fixed.intermediate_iff
+#print axioms HP.Fixed.TreeAt.valid
+#print axioms HP.Fixed.TreeAt.normal
+#print axioms HP.Fixed.normalize
+#print axioms HP.Fixed.finite_normal
+#print axioms HP.Fixed.visit_ok
+#print axioms HP.Fixed.search_none
+#print axioms HP.Fixed.search_some
+#print axioms HP.Fixed.wider
+#print axioms HP.Fixed.coverage_iff
+#print axioms HP.Fixed.eventually
+#print axioms HP.Fixed.failure_iff
+#print axioms HP.Fixed.investigate_ok
+
 open Lean in
 run_cmd do
   let env ← getEnv
