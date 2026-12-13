@@ -11,3 +11,4 @@ import HP.Embed
 import HP.Sharp
 import HP.Trio
 import HP.SwapTest
+import HP.Matching

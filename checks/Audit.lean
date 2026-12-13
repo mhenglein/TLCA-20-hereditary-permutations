@@ -752,6 +752,146 @@ end
 #print axioms HP.Constraint.Example.swap_link
 #print axioms HP.Constraint.Example.swap_test
 
+section
+open HP.Decision HP.Tm HP.Fixed HP.Ty
+
+example (w d : Nat) (X Y : Ty) :
+    Matching.linked w d X Y = true ↔ Rel d X Y ∧ Matching.fan Y ≤ w :=
+  (Matching.linked_iff w d X Y).trans Matching.shape_iff
+example (d : Nat) (X Y : Ty) :
+    Matching.related d X Y = true ↔ Rel d X Y := Matching.related_iff
+example (w d n : Nat) (X Y : Ty) (a : Constraint.Fits n X) (b : Constraint.Fits n Y) :
+    Constraint.Checks n (Matching.connect w d X Y)
+      (fun ρ => Constraint.Shape w d (Constraint.val ρ X) (Constraint.val ρ Y)) :=
+  Matching.connect_ok a b
+example (t : Tm) (n : Normal (lam t)) (s : Closed (lam t)) (d : Nat) :
+    Matching.lead (width (lam t) (.p d)) (d+1) t = some 0 ↔ Has [] (lam t) (.p d) :=
+  Matching.lead_typing s n
+example (d : Nat) : Has [] (lam (branch 0 2 [var 0,var 0])) (.p d) ↔ d = 0 :=
+  Matching.repeated_iff
+example (w : Nat) (t : Tm) (A : Ty) :
+    Matching.trial w t A = Constraint.trial w t A := Matching.trial_same w t A
+example (t : Tm) (A : Ty) :
+    Matching.test t A = Constraint.test t A := Matching.test_same t A
+example (t : Tm) (A : Ty) : Matching.test t A = true → Has [] t A := Matching.sound
+example (t : Tm) (A : Ty) (n : Normal t) :
+    Has [] t A → Matching.test t A = true := Matching.complete n
+example (R : List Joint.Request) :
+    Matching.miss R = Constraint.miss R := Matching.miss_same R
+example (R : List Joint.Request) :
+    Matching.covers R = true ↔ ∀ u, Tree 0 u → ∃ a ∈ R, Has [a.1] u a.2 :=
+  Matching.covers_iff
+example (A : Ty) :
+    Matching.counterexample A = Constraint.counterexample A := Matching.counterexample_same A
+example (A : Ty) : Matching.counterexample A = none ↔
+    ∀ t, Closed t → Hereditary t → Has [] t A := Matching.counterexample_iff
+example (A : Ty) : Matching.viaChildren A = true ↔
+    ∀ t, Closed t → Hereditary t → Has [] t A := Matching.viaChildren_iff
+
+-- The second pairing works after a conflicting first continuation.
+-- Names 0,1,2 are fixed, while 3 and 4 can coincide with fixed tags.
+#guard Matching.connect 2 2 (arrows [q 3,q 4] (q 0)) (arrows [q 1,q 2] (q 0))
+  (Constraint.requireEq 3 2 (Constraint.finish 3)) 5 {}
+#guard !Matching.connect 2 2 (arrows [q 3,q 4] (q 0)) (arrows [q 1,q 2] (q 0))
+  (Constraint.requireEq 3 4 (Constraint.finish 3)) 5 {}
+#guard Matching.related 1 (arrows [.top,.top] (q 0)) (arrows [.top,.top] (q 0))
+#guard !Matching.related 1 (arrows [.top,.top] (q 0)) (arrows [.top] (q 0))
+#guard !Matching.related 2 (arrows [q 1,q 1] (q 0)) (arrows [q 1,q 1] (q 0))
+#guard !Matching.related 3 (arrows [arr (q 2) (q 1),q 2] (q 0))
+  (arrows [q 2,arr (q 2) (q 1)] (q 0))
+#guard Matching.test Constraint.Example.eta (Constraint.Example.target 1 2 0 15)
+#guard !Matching.test Constraint.Example.eta (Constraint.Example.target 1 2 2 15)
+#guard Matching.test (lam (branch 0 2 [var 0,var 0])) (.p 0)
+#guard !Matching.test (lam (branch 0 2 [var 0,var 0])) (.p 1)
+#guard Matching.test (lam (branch 0 2 [var 0,var 1])) (.p 28)
+#guard !Matching.trial 1 (lam (branch 0 2 [var 0,var 1])) (.p 1)
+#guard Matching.trial 2 (lam (branch 0 2 [var 0,var 1])) (.p 1)
+#guard Matching.viaChildren (Joint.encode Deep.Trio.D (Deep.Trio.demands 7))
+#guard Matching.covers (Joint.goals Deep.Trio.D (Deep.Trio.demands 1))
+#guard !Matching.covers []
+#guard Matching.counterexample Need.goal == some (lam (cap 0 3))
+end
+
+#print axioms HP.Matching.self_link
+#print axioms HP.Matching.refine_good
+#print axioms HP.Matching.routes_good
+#print axioms HP.Matching.refine_tracks
+#print axioms HP.Matching.routes_trace
+#print axioms HP.Matching.forced_ready
+#print axioms HP.Matching.forced_iff
+#print axioms HP.Matching.fan_chain
+#print axioms HP.Matching.fan_bound
+#print axioms HP.Matching.fit_fan
+#print axioms HP.Matching.shape_iff
+#print axioms HP.Matching.fan_eq
+#print axioms HP.Matching.unpack_ok
+#print axioms HP.Matching.unpack_branch
+#print axioms HP.Matching.indices_iff
+#print axioms HP.Matching.lead_iff
+#print axioms HP.Matching.eligible_iff
+#print axioms HP.Matching.read_prefix
+#print axioms HP.Matching.prefix_of_marker
+#print axioms HP.Matching.collect_bounded
+#print axioms HP.Matching.assemble
+#print axioms HP.Matching.wrap
+#print axioms HP.Matching.build_prefix
+#print axioms HP.Matching.lead_marker_iff
+#print axioms HP.Matching.lead_typing
+#print axioms HP.Matching.flat_iff
+#print axioms HP.Matching.repeated_iff
+#print axioms HP.Matching.under_of
+#print axioms HP.Matching.Under.change
+#print axioms HP.Matching.Under.both
+#print axioms HP.Matching.under_all
+#print axioms HP.Matching.viable_ok
+#print axioms HP.Matching.under_sat
+#print axioms HP.Matching.demand_ok
+#print axioms HP.Matching.argument_ok
+#print axioms HP.Matching.chooseLinks_ok
+#print axioms HP.Matching.guard_ok
+#print axioms HP.Matching.body_ok
+#print axioms HP.Matching.checkIntro_ok
+#print axioms HP.Matching.runMatch_ok
+#print axioms HP.Matching.attempt_iff
+#print axioms HP.Matching.chain_arrows
+#print axioms HP.Matching.chain_sound
+#print axioms HP.Matching.pick_perm
+#print axioms HP.Matching.pick_of_mem
+#print axioms HP.Matching.matchAt_of_links
+#print axioms HP.Matching.matchAt_links
+#print axioms HP.Matching.shape_key
+#print axioms HP.Matching.shape_tags
+#print axioms HP.Matching.shape_snd_unique
+#print axioms HP.Matching.linked_iff
+#print axioms HP.Matching.Edge.chain_fits
+#print axioms HP.Matching.Edge.arity_arrows
+#print axioms HP.Matching.Edge.shape_arity_bound
+#print axioms HP.Matching.Edge.shape_chain_data
+#print axioms HP.Matching.Edge.matched_stable
+#print axioms HP.Matching.Edge.matchAt_spec
+#print axioms HP.Matching.lift_iff
+#print axioms HP.Matching.connect_under
+#print axioms HP.Matching.connect_ok
+#print axioms HP.Matching.related_iff
+#print axioms HP.Matching.decideRelation
+#print axioms HP.Matching.accurate
+#print axioms HP.Matching.trial_iff
+#print axioms HP.Matching.trial_same
+#print axioms HP.Matching.test_same
+#print axioms HP.Matching.sound
+#print axioms HP.Matching.complete
+#print axioms HP.Matching.test_iff
+#print axioms HP.Matching.decideFixed
+#print axioms HP.Matching.list_same
+#print axioms HP.Matching.miss_same
+#print axioms HP.Matching.miss_some
+#print axioms HP.Matching.covers_iff
+#print axioms HP.Matching.viaChildren_iff
+#print axioms HP.Matching.counterexample_same
+#print axioms HP.Matching.counterexample_iff
+#print axioms HP.Matching.counterexample_some
+#print axioms HP.Matching.decideCoverage
+
 open Lean in
 run_cmd do
   let env ← getEnv

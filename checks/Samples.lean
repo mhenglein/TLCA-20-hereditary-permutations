@@ -100,4 +100,24 @@ def sameResult (A : Ty) : Bool :=
 #guard targets.all sameResult
 #eval targets.all sameResult
 
+-- Exact trees and both decisions, now with matching enabled.
+def compareMatching (A : Ty) : Bool :=
+  Matching.viaChildren A == Constraint.viaChildren A &&
+    Matching.counterexample A == Constraint.counterexample A
+
+#guard targets.all compareMatching
+#eval targets.all compareMatching
+
+-- Repeated and permuted indices at two successive observation levels.
+-- Include nested nodes, unobservable children and widths zero to two.
+def shapes := [var 0,var 1,branch 0 1 [var 0],branch 1 1 [var 0],
+  branch 0 1 [var 1],branch 0 2 [var 0,var 0]]
+def probes := shapes.flatMap fun a => shapes.map fun b => lam (branch 0 2 [a,b])
+def compareTrials (t : Tm) : Bool :=
+  (List.range 3).all fun w => (List.range 2).all fun d =>
+    Matching.trial w t (.p d) == Constraint.trial w t (.p d)
+
+#guard probes.all compareTrials
+#eval probes.all compareTrials
+
 end Sample

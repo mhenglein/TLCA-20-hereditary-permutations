@@ -1,0 +1,9 @@
+case,round,algorithm,batch,total_yes,elapsed_ns
+double-p2,0,matching,1,0,561917
+double-p2,1,matching,1,0,15416
+double-p2,2,matching,1,0,11000
+double-p2,3,matching,1,0,9500
+double-p2,4,matching,1,0,9708
+double-p2,5,matching,1,0,9458
+double-p2,6,matching,1,0,9333
+double-p2,7,matching,1,0,9000
