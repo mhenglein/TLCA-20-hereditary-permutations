@@ -6,15 +6,20 @@
 
 **Answer.** Mariangiola Dezani-Ciancaglini posed [TLCA Problem 20](https://tlca.di.unito.it/opltlca/opltlcasu27.html). [Makoto Tatsuta](https://www.nii.ac.jp/TechReports/public_html/07-010E.pdf) proved that no effective finite proof system can do this with one type. In his system, requiring every marker $p_1,p_2,\ldots$ works. Lean verifies [both directions](HP/Characterization.lean) and the [non-enumerability obstruction](HP/Turing.lean). The negative proof uses self-quotation. [Sources and scope](sources.md) explain the formal model.
 
-**New in this project.** Given a type, does every hereditary permutation have it? We now have a [verified decision procedure](HP/Decide.lean) for every marker-free type and a larger fragment. A failed test returns a closed finite counterexample. [The width bound](HP/Bounded.lean) is the maximum number of arrows along a path through the type.
+**New in this project.** Lean now [bounds all intermediate types](HP/Intermediate.lean) using the term and its target. This gives two algorithms.
 
-**Remaining gap.** [The solver](HP/Extend.lean) handles some additional types and reports `unsupported` on unresolved inputs. The full problem remains open here. [One fixed target](HP/Need.lean) requires arbitrarily large intermediate types on successful examples. This rules out bounding every proof by the target alone.
+- [Decide a single typing](HP/FixedDecision.lean) of any finite beta-normal term in the empty context. Every marker depth and polarity is allowed.
+- [Search for coverage failures](HP/WidthSearch.lean) at any supplied width. Increasing the width eventually finds a closed finite counterexample whenever one exists. The [worked example](paper.pdf#page=22) resolves a type the earlier solver left open.
+
+**Remaining gap.** The search has a [height bound](HP/FiniteCoverage.lean). We still need a stopping rule for positive answers on arbitrary types. We have a [complete decision](HP/Decide.lean) for all marker-free types and a larger fragment. Its [width bound](HP/Bounded.lean) is the maximum number of arrows along a type path.
 
 ## What the solver checks
 
-Split outer intersections. Each exposed marker is allowed. Inside arrows, $p_1$ is allowed anywhere. Deeper markers are allowed when the path to them enters an odd number of arrow domains. Lean writes $p_{i+1}$ as `Ty.p i`. See [the algorithm and its limits](paper.pdf#page=15) and [executable examples](checks/Audit.lean) and the [comparison on 1,296 types](reviews/README.md#small-search-comparison).
+Split outer intersections. Each exposed marker is allowed. Inside arrows, $p_1$ is allowed anywhere. Deeper markers are allowed when the path to them enters an odd number of arrow domains. Lean writes $p_{i+1}$ as `Ty.p i`. See [the earlier algorithm and its limits](paper.pdf#page=15) and [executable examples](checks/Audit.lean) and the [comparison on 1,296 types](reviews/README.md#small-search-comparison).
 
 For example, $X=\Omega\to q_0$ gives a type $X\to X$ of span two. The finite search checks at most four shapes. The swap $\lambda zxy.z\,y\,x$ refutes coverage. The search can grow very quickly.
+
+For deeper markers, [`Fixed.investigate A n`](HP/WidthSearch.lean) tries the earlier solver and then searches through width $n$ on unresolved inputs. `unsupported` means the question is still open at that budget. See the [Lean examples and costs](coverage.md#typing-and-search-for-arbitrary-targets).
 
 Two earlier deductions give context. [Every exact family](HP/Families.lean) must expose markers at unbounded depths, and powers of two suffice. [Finite approximation](HP/FiniteCoverage.lean) shows that no family of simultaneous type requirements can select only the finite permutations.
 

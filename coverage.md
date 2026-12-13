@@ -66,7 +66,7 @@ Both terms fail to be HP after the prefix. The first is detected because the nex
 
 So arbitrary arrow types can detect failures deep in a chain. Here $T_j$ has rank $j+1$, while depth $j$ suffices. The general rank bound need not be minimal. They still cannot replace the exposed marker tests needed for a full characterization.
 
-## Recommended next research step
+## The fragment decision
 
 **The width question is now settled for a fragment.** [Theorem 9](paper.pdf#page=15) bounds width by the maximum number of arrows on a type path. The height bound is one more than this number. [Theorem 10](paper.pdf#page=17) uses these bounds to decide coverage whenever the outer intersections split into markers and types satisfying the polarity condition. Result tags and the universal type are included.
 
@@ -90,6 +90,28 @@ The first answer is `yes`. The next two are `no` with a closed term, and the las
 - [solve](HP/Extend.lean) also runs tests valid on arbitrary types. It can return a different counterexample. For example, it can reject an entire intersection from one failed conjunct even if another is unsupported.
 - [decideCoverage](HP/Decide.lean) gives a Lean `Decidable` value for the quantified proposition given a proof that the target is supported. [decideMarkerFree](HP/Decide.lean) takes the simpler marker-free premise.
 
-### What remains open here
+## Typing and search for arbitrary targets
 
-The [second-marker example](HP/Need.lean) shows that one fixed type can require intermediate witnesses of arbitrarily large span. A possible next step is to bound the witnesses using the finite input tree as well as its target. The size of a failing tree is a separate question. The decision theorem does not recognize arbitrary input terms or decide the universal condition for every infinite family.
+The [second-marker example](HP/Need.lean) rules out a target-only bound on the size of every necessary witness. [Theorem 12](paper.pdf#page=19) restores a finite bound for a given normal term and target. [The proof](HP/Replay.lean) selects arrow keys once for the whole derivation. The checker can then enumerate all needed [relation witnesses](HP/LinkList.lean). The [bounded derivation theorem](HP/Intermediate.lean) checks each intermediate judgment. It promises the existence of one bounded proof.
+
+```lean
+import HP
+open HP HP.Decision HP.Fixed
+def B := Ty.arr (.p 1) (.arr .top .top)
+#eval width (Need.term 0) Need.goal
+#eval test (Need.term 0) Need.goal
+#eval search (.arr B B) 0
+#eval investigate (.arr B B) 1
+```
+
+These give `10`, `true`, `none` and the counterexample $\lambda z x.z(\lambda u.x\,u)$. Width ten bounds the marker inputs in the first proof. Width one bounds the number of children in the last search. These bounds answer different questions.
+
+- [Fixed.test](HP/FixedDecision.lean) checks a term in the empty context. Success is sound on any term. Completeness requires beta-normal syntax. `decideFixed` takes that premise explicitly. [Finite permutations](HP/Trees.lean) have normal representatives preserving typing. This existence result does not normalize arbitrary lambda terms by running the checker.
+- [Fixed.search](HP/WidthSearch.lean) checks normal trees through height $\mathrm{rank}(A)+1$ at the supplied width. A returned term is a genuine counterexample. If width $n$ passes then every smaller width passes. [Theorem 13](paper.pdf#page=22) proves both the universal test and eventual discovery of an existing failure.
+- [Fixed.investigate](HP/WidthSearch.lean) calls `solve` first. On an unsupported target, it returns a new counterexample if the width search finds one. It preserves `unsupported` if that search passes.
+
+### Cost and remaining question
+
+The witness generator materializes finite lists. It tries width one and tags zero and one before the full bound, and skips impossible searches when a known head has no tag. The full list can still exhaust practical time or memory even on small examples. The proofs establish termination in Lean.
+
+The missing step for a general coverage decision is a computable bound on the width needed to find a failure, or another way to certify every positive answer. The previous lower bound concerns successful derivations. It does not settle the width of failures. The results here also leave a separate universal quantifier over members of an arbitrary infinite type family.

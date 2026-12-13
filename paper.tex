@@ -37,10 +37,10 @@
 \newcommand{\Nat}{\mathbb N}
 \newcommand{\To}{\longrightarrow_\beta^*}
 \newcommand{\term}[1]{\texttt{\small #1}}
-\newcommand{\lean}[2]{\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/1c82c038fc5dbef720a490a5cfa1826550a5a611/HP/#1.lean}{\term{#2}}}
+\newcommand{\lean}[2]{\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/577a326b067be0de51238fb6ffb1b2e0073c11ab/HP/#1.lean}{\term{#2}}}
 \newcommand{\evidence}[1]{\par\smallskip{\raggedright\small\color{Ink}\textsf{\textbf{Lean.}}\enspace #1\par}}
 \newcommand{\result}[1]{\par\medskip{\large\bfseries\color{Ink}#1}\par}
-\newcommand{\row}[3]{\hyperref[#1]{\textsf{#2}} & #3 & \pageref{#1}\\[1pt]}
+\newcommand{\row}[3]{\hyperref[#1]{\textsf{#2}} & #3 & \pageref{#1}\\[0pt]}
 \linespread{1.055}
 \raggedbottom
 \begin{document}
@@ -55,7 +55,7 @@
 {\fontsize{30}{34}\selectfont\bfseries
 Type characterization of\\hereditary permutations\par}
 \vspace{2mm}
-{\large\color{Warm} Tatsuta's solution, finite approximation and a verified coverage algorithm\par}
+{\large\color{Warm} Tatsuta's solution, bounded typing proofs and the coverage problem\par}
 \vspace{3mm}
 
 \textbf{Question.} Can a type system recognize the closed lambda terms whose
@@ -70,12 +70,11 @@ has every type $p_1,p_2,\ldots$ \cite{nii,lics}. We verify both results in
 Lean 4. Our negative proof uses a term that constructs its own syntax.
 
 \textbf{Further results.} The tests at depths $1,2,4,8,\ldots$ suffice.
-Within Tatsuta's rules, any exact family must expose tests of unbounded
-depth by intersection projections alone. Moreover, each type true of all
-finite hereditary permutations is true of all hereditary permutations.
-We can decide whether every hereditary permutation has a given type
-when it is marker-free or meets a more general condition. Deeper markers give
-a precise obstruction to extending the same proof.
+Every exact family in this system must expose markers of unbounded
+depth. We decide typing of a fixed normal term at every type. We also
+decide coverage of all hereditary permutations for a fragment containing
+every marker-free type. For unrestricted types, increasing the width
+of a finite search will detect failure whenever coverage is false.
 
 \medskip
 {\large\bfseries Reading guide}\par
@@ -99,6 +98,10 @@ a precise obstruction to extending the same proof.
 \row{sec:compress}{Compression}{Shorter counterexamples}
 \row{sec:search}{A verified decision}{Checking one type}
 \row{sec:need}{Deeper markers}{A limit on witness bounds}
+\row{sec:fixed}{A fixed normal term}{Bounds for every type}
+\row{sec:thin}{Thinning}{Removing unused arrows}
+\row{sec:budget}{Counting keys}{Why the checker is complete}
+\row{sec:refute}{Refutation search}{What finite widths can detect}
 \row{sec:check}{Verification}{Checks and remaining question}
 \row{sec:refs}{References}{Sources and scope}
 \bottomrule
@@ -966,8 +969,8 @@ remaining arrow. The program \term{solve} decides $C(A)$ on this
 domain. On arbitrary inputs, every positive answer proves $C(A)$
 and every negative answer supplies a closed finite hereditary permutation
 without that type. A third answer, \term{unsupported}, gives no conclusion. For example,
-taking $B=p_2\to\Omega\to\Omega$, the current implementation reports
-\term{unsupported} for $B\to B$.
+taking $B=p_2\to\Omega\to\Omega$, \term{solve} reports \term{unsupported} for
+$B\to B$. Section~\ref{sec:refute} resolves this example.
 
 \subsection{Finite search and typing}
 
@@ -1059,6 +1062,245 @@ width bound for counterexamples or an algorithm using other information.
 \lean{Need}{typed}, \lean{Need}{necessary}, \lean{Need}{unbounded}.}
 
 
+\chapterpage{Typing a normal term}{Bounding every intermediate type}\label{sec:fixed}
+
+Fix a finite $\beta$-normal term $t$ and a target $A$. We will decide
+$\vdash t:A$ for \emph{every} type in Section~\ref{sec:typing}.
+The term need not be a permutation. It can even duplicate variables.
+The empty context matters because every declaration used in the proof
+must then come from a lambda.
+
+\subsection{How large a proof do we need?}
+
+Let $a(A)$ count all arrows in $A$. Let $b(A)$ be zero if there are
+no result tags, and otherwise one plus their largest index. Define
+the breadth $\mu$ to be one at every atom including $\Omega$, the
+maximum of the two breadths at an arrow, and their sum at an intersection.
+With $m=\mu(A)$ fixed throughout the term, put
+\[
+\begin{aligned}
+ c_m(x)&=0,\\
+ c_m(\lambda x.u)&=m\,(1+c_m(u)),\\
+ c_m(f\,u)&=m\,(1+c_m(f)+c_m(u)).
+\end{aligned}
+\]
+Set $w=a(A)+c_m(t)$ and $K=b(A)+w$. Write $R=\rk(A)$, using
+Section~\ref{sec:cut}. In $R-1$ we subtract with floor zero.
+
+\result{Theorem 12. Bounded derivations and a decision}
+
+If $\vdash t:A$, there is a derivation in which every judgment type
+and every binder type $U$ satisfies
+\[
+ \rk(U)\le R,\qquad s(U)\le\max\{s(A),(R-1)w\},\qquad
+ \mu(U)\le m,\qquad b(U)\le K .
+\]
+At each use of $p_d$ every node of its relation witness has at most
+$w$ children and all its tags have index below $K$. Conversely, a proof
+with these bounds is an ordinary typing derivation.
+The Boolean test in Section~\ref{sec:budget} decides the judgment.
+
+\subsection{Why these limits imply finiteness}
+
+Let $h$ denote the displayed span bound. Along a type path, each arrow
+strictly decreases the remaining span and each intersection strictly
+decreases the remaining breadth. Neither step increases the other measure.
+There are at most $h+m-1$ steps, so the binary syntax tree has at most
+$2^{h+m}-1$ nodes. Rank bounds the marker indices. The tag alphabet is
+also finite. This numerical size estimate follows on paper from the
+four inequalities. Lean proves those inequalities and checks the
+smaller search through relation witnesses directly.
+
+\subsection{Worked bound}
+
+For a target without intersections, $c_1$ counts applications and
+lambdas. Theorem~11 has $a(A)=3$, $b(A)=2$ and $\rk(A)=4$.
+At $r=0$ in that example, $T_0=\lambda zxy.z\,x\,(\lambda u.y\,u)$
+has four lambdas and three applications. This gives $w=10$ and $K=12$.
+The actual witness $H_0$ has span two. The bound of thirty on intermediate
+span is conservative. In general $w=10+2r$ for $T_r$.
+
+\evidence{\lean{Track}{breadth}, \lean{Replay}{width}, \lean{Intermediate}{Within},
+\lean{Intermediate}{intermediate\_iff}, \lean{FixedDecision}{test\_iff}.}
+
+\chapterpage{Thinning}{Which arrows must survive?}\label{sec:thin}
+
+The same type can occur on both sides of an application or in several
+branches of an intersection proof. Changing each occurrence separately
+could break equality. We use one transformation for the entire proof.
+
+\subsection{One list of protected keys}
+
+Let $\ell(V)$ count arrows on the right spine of $V$, and let $e(V)$
+be the final tag index on that spine, or zero if the endpoint is not
+a tag. Assign an arrow $U\to V$ the key
+\[
+ \kappa(U,V)=
+ \begin{cases}
+ \ell(V)&\text{if }U=\Omega,\\
+ e(U)&\text{otherwise}.
+ \end{cases}
+\]
+Given a list $C$ of natural numbers, transform both subtypes recursively.
+Keep the arrow if its \emph{original} key belongs to $C$. Otherwise return
+only the transformed codomain. Preserve intersections, $\Omega$ and markers.
+For tags put $b=b(A)$. Apply one global renaming
+\[
+ k\longmapsto
+ \begin{cases}
+ k & k<b,\\
+ b+\operatorname{index}_C(k) & k\ge b,\ k\in C,\\
+ b+|C|+k & k\ge b,\ k\notin C .
+ \end{cases}
+\]
+The index is the first position, counting from zero. The three ranges
+are disjoint and the map is injective. Keys can coincide. A collision
+simply protects more arrows. Including all $a(A)$ arrow keys of $A$ in
+$C$ fixes the entire target.
+
+\subsection{Why permutation witnesses survive}
+
+Suppose $X\sim_d Y$ with $d>0$, its common final tag index lies in $C$
+and $|C|\le w$. At level one both sides are the same row. Its input keys
+count positions from the right, so at most $w$ inputs survive on either side.
+For $d>1$ each input comes from a pair at level $d-1$. Neither component
+is $\Omega$. Both have the same final tag. Different pairs at this node
+have distinct final tags by separation.
+
+Thus filtering the two input lists keeps the same pairs in permuted
+orders. At most $w$ pairs survive. Their indices are now protected for
+the induction at level $d-1$. The renaming preserves separation because
+tags can disappear but distinct names never merge. Every retained tag is
+below $K$. Following any path adds at most $w$ arrows per level,
+so each transformed side has span at most $dw$.
+
+\subsection{Example with two orders}
+
+Consider $q_5\to q_2\to q_7\sim_2 q_2\to q_5\to q_7$ and protect
+keys $2$ and $7$. The first input on the left and the second on the
+right disappear. Before renaming, both sides now read $q_2\to q_7$.
+For a row $\Omega\to\Omega\to\Omega\to q_7$, the same keys preserve
+just the leftmost input, which has two arrows to its right.
+
+\evidence{\lean{Prune}{fixed}, \lean{Prune}{name\_inj}, \lean{Short}{shrink\_link},
+\lean{Short}{Short.depth}, \lean{Intermediate}{Short.names}.}
+
+\chapterpage{Proof of Theorem 12}{Paying for the protected keys}\label{sec:budget}
+
+Use the component checker of Section~\ref{sec:search} with one change.
+To check a lambda at $p_d$, enumerate all depth-$d$ related pairs of
+width at most $w$ with tags below $K$. Start with the single pair at
+level zero. At each step choose a tag, a list of up to $w$ pairs from
+the preceding level and a permutation. Check separation. This enumerates exactly
+the bounded witnesses. The implementation tries a smaller
+list first and skips a marker search if the old head has no tag to supply.
+
+\subsection{Completeness of the finite list}
+
+For a neutral term (a variable applied to zero or more arguments), the
+checker lists available components. For any term it can also check a
+requested type. Keep the breadth of each original declaration at most
+$m$. A component is a leaf after splitting outer intersections and
+discarding $\Omega$. We prove two statements together by term induction.
+In both, the guarantee holds for \emph{every} common list $C$ containing
+the keys requested by the proof, provided $|C|\le w$.
+\begin{enumerate}[leftmargin=*,nosep]
+\item Each derivable neutral component has breadth at most $m$. For one
+such component $B$, at most $c_m(t)/m$ keys suffice to list every
+component of the transformed $B$ in the transformed context.
+\item For a derivable demand of breadth $j\le m$, at most
+$j\,c_m(t)/m$ keys suffice to check the transformed demand.
+\end{enumerate}
+
+A variable needs no keys. Splitting the original declaration at an
+intersection still works after transformation. An individual component
+might lose its first arrow and become an intersection or $\Omega$. This
+is why the first statement promises \emph{all} of its transformed
+components. Taking their union gives the second statement for neutral
+terms. There are at most $j$ original components.
+
+A component of $f\,u$ comes from an arrow
+$X\to Y$ listed for $f$, a successful check of $u:X$ and a component
+of $Y$. This follows by tracing projections back through introductions.
+Reserve the arrow key and combine the two induction lists. The cost
+is at most $1+c_m(f)+c_m(u)$. An intersection demand concatenates
+the two lists, matching the sum in $\mu$. For a lambda at an arrow,
+protect that arrow and check the body. At a marker, protect the final
+tag of its witness and use Section~\ref{sec:thin}. Both original witness
+types have breadth one. Either case costs at most $1+c_m(u)$.
+
+Lean proves the $j$-dependent budget separately for the neutral list
+and for lambda checks, then uses $j\le m$ for the uniform demand bound.
+The universal type needs no keys and a lambda cannot have a bare tag.
+A retained application key ensures that the transformed arrow is still
+an arrow and its domain is exactly what the argument check supplies.
+The use of the same $C$ in both subproofs is essential here.
+
+Append these requests to the target keys. The resulting list fits $w$
+and fixes $A$, proving completeness. Conversely, successful checks build
+derivations using declarations, their components, arrow subtypes and the
+chosen witnesses. Each ordinary step preserves the four bounds of
+Theorem~12. A marker step uses $d+1\le\rk(A)$ and the span estimate $dw$.
+For the extra head test, any tag in a neutral result comes from its head.
+Unknown new binders always pass this test.
+
+\evidence{\lean{LinkList}{links\_iff}, \lean{Gate}{possible\_link},
+\lean{Replay}{together}, \lean{Replay}{intro\_plan}, \lean{Replay}{complete}, \lean{Intermediate}{run\_small}.}
+
+\chapterpage{Refutation search}{A finite test at each width}\label{sec:refute}
+
+For $n\ge0$ let $F(A,n)$ search normal permutations of width at most $n$
+and height at most $\rk(A)+1$. The first lambda is separate. At height
+one the expected variable is the only choice. At greater heights choose
+any arity from zero to $n$, a permutation and one smaller tree per child.
+Check each resulting term against $A$ by Theorem~12. Return the first
+failure, or \term{none} if every check passes.
+
+\result{Theorem 13. Complete search for failures}
+
+For every type $A$ in the system, including arbitrary positive markers,
+\[
+ C(A)\quad\Longleftrightarrow\quad
+        \forall n\in\Nat,\ F(A,n)=\term{none}.
+\]
+Every reported failure is a closed normal finite hereditary permutation
+without type $A$. Conversely, given any closed hereditary permutation without
+that type, the search reports a failure at some finite width.
+
+\textit{Proof.} Section~\ref{sec:cut} supplies a finite representative at
+the chosen height with the same answer for $A$. Its head reductions
+may leave redexes in the children. Induction on height reduces each
+child in turn under applications and lambdas. Take the maximum of the
+arity and the resulting child widths. The resulting normal tree fits
+that width and the original height bound. Reduction preserves the
+answer in both directions. The finite enumeration visits every such
+tree unless an earlier failure stops it. In the other direction all
+generated trees meet the required permutation and closure conditions.
+
+\subsection{An example beyond the earlier fragment}
+
+Take $B=p_2\to\Omega\to\Omega$. At width zero the identity passes
+$B\to B$. At width one the search returns
+\[
+                 \lambda z x.\ z\,(\lambda u.x\,u).
+\]
+Under $z:B$ and $x:p_2$, obtaining $\Omega\to\Omega$ from the application
+requires $\lambda u.x\,u:p_2$. Its body must then supply a type ending
+in a tag. The head $x:p_2$ has no tag and cannot supply an arrow.
+So the term fails. The same argument works for $p_j$ at any $j\ge1$.
+
+\subsection{What a successful run means}
+
+Finding a failure settles the question. Passing one width only settles
+that finite set of trees. The verified program can try larger widths,
+but its witness lists can grow extremely quickly. For a single typing the first trial uses witness width one and tags
+$0,1$. If it fails, the full bounds of Theorem~12 apply.
+No uniform last width for a positive coverage answer is established here.
+
+\evidence{\lean{Trees}{normalize}, \lean{WidthSearch}{search\_some},
+\lean{WidthSearch}{coverage\_iff}, \lean{WidthSearch}{failure\_iff},
+\lean{WidthSearch}{investigate\_ok}.}
+
 \chapterpage{Verification}{What the formalization checks}\label{sec:check}
 
 \subsection{Reproducing the proof}
@@ -1083,22 +1325,22 @@ core axioms. Finally, it replays the modules and runs Lean's bundled
 \toprule
 Check & Verified scope\\
 \midrule
-Project modules, including the root & 42\\
-Declarations, including generated ones & 2,103\\
-Exact named axiom checks & 165\\
+Project modules, including the root & 52\\
+Declarations, including generated ones & 2,523\\
+Exact named axiom checks & 200\\
 Admissions and project-defined axioms & 0\\
 \bottomrule
 \end{tabular*}
 \end{center}
 
 Tatsuta's two results, uniform finite approximation, the
-impossibility result for $\FHP$, the coverage decision and Theorem~11
+impossibility result for $\FHP$, the coverage decision and Theorems~11--13
 use only \term{propext} and \term{Quot.sound}. Five named results also use
 \term{Classical.choice} for the unrestricted family criteria.
 See the
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/1c82c038fc5dbef720a490a5cfa1826550a5a611/checks/axioms.txt}{axiom list}
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/577a326b067be0de51238fb6ffb1b2e0073c11ab/checks/axioms.txt}{axiom list}
 and the
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/1c82c038fc5dbef720a490a5cfa1826550a5a611/evidence/verification.json}{replay receipt}.
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/577a326b067be0de51238fb6ffb1b2e0073c11ab/evidence/verification.json}{replay receipt}.
 
 \subsection{Scope of the verification}
 
@@ -1113,13 +1355,13 @@ allows erased free variables.
 
 \subsection{Remaining question}
 
-Can one decide coverage of every target in this system? Theorem~11
-excludes a uniform bound based solely on the target on intermediate types. A possible
-next step is to bound witnesses using both the target and the finite
-tree being checked. One would still need to bound the width of a
-failing tree or find a different search. The algorithm in
-Section~\ref{sec:search} makes no decision claim for every type or for
-universal quantification over an arbitrary infinite family.
+Can one decide coverage of every target in this system? Theorem~12
+bounds intermediate types using both the target and the term.
+Theorem~13 fixes the height of the search. A computable bound on the
+least width needed to refute a target would turn this into a decision
+procedure. Theorem~11 concerns successful typings, so it does not
+rule out such a bound. Deciding every single type would still leave
+a universal quantifier for arbitrary infinite families.
 
 \chapterpage{Sources}{Sources and research context}\label{sec:refs}
 
@@ -1139,7 +1381,7 @@ This lies outside Theorem~5. The coinductive definition in
 Altenkirch's Agda formalization \cite{altenkirch} concerns isomorphisms
 of simple types and uses typed normal forms.
 
-Results 6--11 and the coverage algorithm are additional deductions
+Results 6--13 and the algorithms are additional deductions
 in this project. A bounded literature
 and code search found no exact prior Lean implementation. This does not
 establish priority. Codex developed the proofs and exposition. Separate

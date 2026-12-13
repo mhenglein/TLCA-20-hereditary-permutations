@@ -64,3 +64,14 @@ Run `lake build` followed by `lake env lean checks/Samples.lean`. This separate 
 | Solver with additional tests | 76 | 1,220 | 0 |
 
 On every supported type, the two programs agreed with each other and with explicitly listing the shapes and using the same component checker. The explicit enumeration and the visitor share the permutation routine. These tests supplement the proof. They do not establish correctness independently or predict behavior on larger types. The sample only reaches span two. The test also checks an unsupported type of span three.
+
+## Normal terms and unrestricted markers
+
+Two further internal, read-only reviews examined the [proof revision](https://github.com/mhenglein/TLCA-20-hereditary-permutations/commit/577a326b067be0de51238fb6ffb1b2e0073c11ab). They covered the mathematics and the Lean integration separately. Neither review was an external peer review or a separate kernel run.
+
+- The mathematical review checked the common list of protected arrow keys and the distinction between terminal tags and positions. Two rows ending in the same tag can have different lengths. [Thinning](../HP/Short.lean) uses positions on such rows. Distinct terminal tags are used to count retained siblings only at higher levels under separation.
+- The Lean review checked enumeration in both directions, the rejection of heads without a tag, replay, normal representatives and visitor completeness. It requested clarity about the cost estimate. [The neutral component proof and lambda proof](../HP/Replay.lean) give the local breadth-dependent cost in `together` and `intro_plan`. The common interface then uses the uniform upper bound `price`.
+- [The derivation result](../HP/Intermediate.lean) promises one bounded proof when a normal term has the given type in the empty context. Arbitrary derivations may contain redundant intersections. The Boolean test needs no proof to run, but the completeness theorem assumes normality. The Lean index `Ty.p d` means relation depth `d+1`.
+- [The width search](../HP/WidthSearch.lean) finds any existing failure at some finite width. It does not turn a single passing width into a general decision. The width-one example in the paper is among the [executable checks](../checks/Audit.lean).
+
+The clean audit and both kernel passes checked 52 modules and 2,523 declarations. None of the 35 additional named axiom reports uses classical choice. The earlier 1,296-type comparison gave the same counts after generalizing the permutation generator.
