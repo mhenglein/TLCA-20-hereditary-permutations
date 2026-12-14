@@ -12,7 +12,11 @@
 
 **New in [Theorem 29](paper.pdf#page=34).** [Matching](HP/Matching.lean) recovers the order from the heads of children in a closed normal marker abstraction or from the tags of two concrete types. It agrees with the [constraint solver](HP/Solver.lean) at every width and preserves the first counterexample. For two concrete endpoints, `Matching.related d X Y` decides the relation at depth `d` using [the least width for a related pair](HP/Fan.lean). The [30 paired benchmarks](evidence/matching.md) show lower medians in 18 cases. The six-argument reversal took 99 µs, down from 1.08 s. Both small coverage scans had higher medians.
 
-**Limits.** Unresolved shapes and symbolic matches can still require all orders. The algorithm takes one type or a finite list. [Recognizing a permutation from a term](HP/Turing.lean) remains non-enumerable. Deciding each member of an arbitrary infinite family still leaves a universal quantifier and an unboundedness condition.
+**Infinite families.** The [14 December research note](templates.md) extends the published results. Lean now decides coverage for finitely many type shapes whose marker indices are nonnegative affine expressions in shared natural parameters. For each template of span $s$ with $r$ parameters, [the search](HP/Templates.lean) needs at most $\max(1,s)^r$ instances. A failure returns the parameters and the first closed normal counterexample for that type. [Exact characterization](HP/TemplateExact.lean) is decidable too. A covered family with bounded exposed markers comes with a closed nonmember it accepts.
+
+For an arrow, [Quick](HP/Quick.lean) checks the widest tree and the identity in order before falling back to matching if needed. It preserves the exact first failure. The [small-scan profile](evidence/scan.md) found lower medians on both complete scans and a slowdown on the covered subset of the table scan. Neither small scan reaches marker matching.
+
+**Limits.** The family decision fixes tags and allows a finite list of shapes. Arbitrary infinite families are outside its scope. The [optimal marker cutoff](templates.md#bounds-and-the-open-question) remains open. Unresolved shapes and symbolic matches can still require all orders. [Recognizing a permutation from a term](HP/Turing.lean) remains non-enumerable.
 
 ## Try the checker
 
@@ -28,6 +32,8 @@ open HP HP.Deep.Trio HP.Constraint.Example
 #eval Matching.covers (Joint.goals D [W,R])        -- false
 #eval Matching.viaChildren (Joint.encode D (demands 1)) -- true
 #eval Matching.counterexample (Coverage.window 2) -- some term of width 3
+#eval Marker.classify [.p ⟨1,[2]⟩]                 -- exact
+#eval Marker.classify [.arr (.p ⟨0,[1]⟩) .top]    -- extra 0
 ```
 
 Here `Ty.p i` means $p_{i+1}$. The first two calls check $\lambda f x.f x$ at a target that forces an exchange at $p_{16}$. [The exchange succeeds](HP/SwapTest.lean) at any marker above $p_1$ exactly when the three tags are distinct.
@@ -35,6 +41,8 @@ Here `Ty.p i` means $p_{i+1}$. The first two calls check $\lambda f x.f x$ at a 
 For the next three calls, the declaration is $D=(\Omega\to q_0)\cap (p_1\to q_9)$. The three demands are $\Omega\to\Omega\to\Omega$, $p_2$ and $p_1\to q_9$. They cover children with at least two arguments, unary children and the bare variable, respectively. [Each demand is necessary](coverage.md#three-essential-alternatives).
 
 Use `Matching.miss` for a failing child and `Matching.counterexample` for a closed term. Both return `none` exactly on coverage. `Matching.viaChildren` uses [sibling tables](HP/Boxes.lean). For fixed-term typing, `Matching.test` is sound on any term and complete on beta-normal terms. The [list checker](HP/FixedDecision.lean) remains available for comparison.
+
+The last two calls compare the even positive marker depths with markers hidden under arrows. The former characterize hereditary permutations. The latter accept [a closed nonmember](HP/Families.lean) even though the indices grow. Use `Marker.failure` for a failing instance, and see the [two-parameter example](templates.md) for a case where testing only 0 and 1 misses the failure.
 
 [Every exact family](HP/Families.lean) must expose markers at unbounded depths. Powers of two suffice. [Finite approximation](HP/FiniteCoverage.lean) shows that simultaneous type requirements cannot select just the finite permutations.
 
@@ -45,13 +53,15 @@ Use [Lean 4.33.1](lean-toolchain) with Lake and Python 3.9 or later. The [manife
 ```sh
 python3 scripts/check.py
 lake build
-lake env lean checks/Samples.lean
+lake env lean -DwarningAsError=true checks/Samples.lean
+lake env lean -DwarningAsError=true checks/FamilySamples.lean
+python3 scripts/scan_profile.py
 python3 scripts/matching.py
 python3 scripts/bench.py
 python3 scripts/paper.py
 ```
 
-`scripts/check.py` builds in a temporary directory, runs [statement and example checks](checks/Audit.lean), compares [exact axiom sets](checks/axioms.txt) and replays the kernel including imports. `lake build` prepares the local imports for the [sample comparison](checks/Samples.lean) of both unrestricted algorithms on 1,296 targets. The two timing scripts validate the published data and recompute medians. See [matching against constraints](evidence/matching.md#reproduce) and [constraints against lists](evidence/bench.md#reproduce).
+`scripts/check.py` builds in a temporary directory, runs [statement and example checks](checks/Audit.lean), compares [exact axiom sets](checks/axioms.txt) and replays the kernel including imports. `lake build` prepares the local imports for the [sample comparison](checks/Samples.lean) of the coverage algorithms on 1,296 targets. [Family samples](checks/FamilySamples.lean) check shared parameters, collisions and both kinds of counterexample. The timing scripts validate the recorded data and recompute medians. See [the small scans](evidence/scan.md#reproduce), [matching against constraints](evidence/matching.md#reproduce) and [constraints against lists](evidence/bench.md#reproduce).
 
 `scripts/paper.py` builds the PDF and ZIP in one job with a three-minute limit. It may fetch standard TeX packages on first use. The ZIP includes the standalone command in `BUILD.txt`.
 

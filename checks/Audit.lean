@@ -892,6 +892,166 @@ end
 #print axioms HP.Matching.counterexample_some
 #print axioms HP.Matching.decideCoverage
 
+section
+open HP.Decision HP.Tm HP.Fixed HP.Marker
+
+-- The original order includes the widest tree even on early failure.
+example (A : Ty) : Quick.counterexample A = Constraint.counterexample A :=
+  (Quick.counterexample_same A).trans (Matching.counterexample_same A)
+example (A : Ty) : Quick.viaChildren A = Matching.viaChildren A := Quick.viaChildren_same A
+example (A : Ty) : Marker.counterexample A = Constraint.counterexample A :=
+  (Marker.counterexample_same A).trans (Matching.counterexample_same A)
+example (A : Ty) (j : Nat) (m : j ∈ indices (compact A)) :
+    j < span A + (indices A).length := compact_bound m
+
+-- The map need not be injective, so this implication has one direction.
+example (A : Ty) (f : Nat → Nat)
+    (g : ∀ j, f j = j ∨ (span A - 1 ≤ j ∧ span A - 1 ≤ f j))
+    (h : ∀ t, Closed t → Hereditary t → Has [] t A) :
+    ∀ t, Closed t → Hereditary t → Has [] t (Marker.rename f A) :=
+  covers_rename g h
+example (n s : Nat) : (∀ t, Closed t → Hereditary t → Has [] t (MarkerExample.target n s))
+    ↔ s+1 = n := MarkerExample.universal_iff
+example (n s : Nat) : Has [] MarkerExample.witness (MarkerExample.target n s) ↔ s+1 = n :=
+  MarkerExample.witness_iff
+example (k b : Nat) (h : ∀ A, span A = k+4 → ∀ f, Marker.Above b f →
+    Marker.Covers A → Marker.Covers (Marker.rename f A)) : k+1 ≤ b :=
+  MarkerExample.lower k h
+
+-- The finite input, the quantified problem, and the returned witnesses.
+example (P : Template) : P.tests.length = (span (P.eval []) - 1 + 1)^P.arity :=
+  P.tests_size
+example (P : Template) (xs : Args) (m : xs ∈ P.tests) :
+    ∀ x ∈ xs, x ≤ P.cutoff + P.forms.length * P.forms.length := sample_bound m
+example (ps : List Template) : Marker.failure ps = none ↔
+    ∀ A, (∃ P ∈ ps, ∃ xs : List Nat, xs.length = P.arity ∧ A = P.eval xs) →
+    ∀ t, Closed t → Hereditary t → Has [] t A := failure_iff
+example (ps : List Template) (w : Failure) (h : Marker.failure ps = some w) :
+    ∃ pre post, points ps = pre ++ w.point :: post ∧
+    (∀ u ∈ pre, Marker.Covers u.target) ∧ Matching.counterexample w.point.target = some w.term :=
+  failure_first h
+example (ps : List Template) (w : Failure) (h : Marker.failure ps = some w) :
+    Marker.Member ps w.point.target ∧
+    (Closed w.term ∧ FiniteHP w.term ∧ ¬ Has [] w.term w.point.target) ∧ Normal w.term ∧
+    ∃ u, w.term = lam u ∧ TreeAt (span w.point.target) (span w.point.target) 0 u :=
+  failure_some h
+example (ps : List Template) : growing ps = true ↔
+    ∀ n, ∃ d, (∃ A path, Marker.Member ps A ∧ Proj path A (.p d)) ∧ n ≤ d := growing_iff
+example (ps : List Template) : Marker.classify ps = .exact ↔
+    ∀ t, Closed t → ((∀ A, Marker.Member ps A → Has [] t A) ↔ Hereditary t) := Marker.exact_iff
+example (ps : List Template) (n : Nat) (h : Marker.classify ps = .extra n) :
+    Covered ps ∧ Closed (Family.bad n) ∧ ¬ Hereditary (Family.bad n) ∧
+    ∀ A, Marker.Member ps A → Has [] (Family.bad n) A := extra_some h
+
+#guard Quick.counterexample (.arr .top (.q 0)) == some (lam (cap 0 1))
+#guard Quick.counterexample (.arr .top (.arr .top .top)) == some identity
+#guard Quick.counterexample (.arr (.arr .top .top) (.arr .top .top)) == none
+#guard Marker.classify [] == .extra 0
+#guard Marker.classify [.p ⟨7,[0,0]⟩] == .extra 8
+#guard Marker.classify [.arr (.p ⟨0,[1]⟩) .top] == .extra 0
+#guard Marker.classify [.meet (.p ⟨1,[0,2]⟩) .top] == .exact
+#guard Marker.classify [.p ⟨0,[1]⟩,.q 0] == .missed ⟨⟨.q 0,[]⟩,identity⟩
+end
+
+
+#print axioms HP.Quick.cap_first
+#print axioms HP.Quick.identity_second
+#print axioms HP.Quick.counterexample_same
+#print axioms HP.Quick.viaChildren_same
+#print axioms HP.Marker.span_rename
+#print axioms HP.Marker.trim_zero
+#print axioms HP.Marker.trim_succ
+#print axioms HP.Marker.trim_tags
+#print axioms HP.Marker.trim_separate
+#print axioms HP.Marker.trim_link
+#print axioms HP.Marker.trim_small
+#print axioms HP.Marker.trim_row
+#print axioms HP.Marker.plain_rename
+#print axioms HP.Marker.Above.down
+#print axioms HP.Marker.Above.link
+#print axioms HP.Marker.change_small
+#print axioms HP.Marker.change_arr
+#print axioms HP.Marker.Above.change_link
+#print axioms HP.Marker.change_parts
+#print axioms HP.Marker.Path.part
+#print axioms HP.Marker.path_chain
+#print axioms HP.Marker.path_small
+#print axioms HP.Marker.small_demand
+#print axioms HP.Marker.link_demand
+#print axioms HP.Marker.Decl.path
+#print axioms HP.Marker.start
+#print axioms HP.Marker.Carry.app
+#print axioms HP.Marker.Slots.push
+#print axioms HP.Marker.children
+#print axioms HP.Marker.block
+#print axioms HP.Marker.tree
+#print axioms HP.Marker.root
+#print axioms HP.Marker.covers_rename
+#print axioms HP.Marker.indices_rename
+#print axioms HP.Marker.undo
+#print axioms HP.Marker.compact_bound
+#print axioms HP.Marker.name_above
+#print axioms HP.Marker.restore_above
+#print axioms HP.Marker.restore_name
+#print axioms HP.Marker.compact_iff
+#print axioms HP.Marker.checked
+#print axioms HP.Marker.compact_same
+#print axioms HP.Marker.counterexample_same
+#print axioms HP.Marker.Form.cons
+#print axioms HP.Marker.Form.plug_eval
+#print axioms HP.Marker.crossing_eq
+#print axioms HP.Marker.gap_ok
+#print axioms HP.Marker.high_bounds
+#print axioms HP.Marker.high_distinct
+#print axioms HP.Marker.high_equal
+#print axioms HP.Marker.Represents.low
+#print axioms HP.Marker.Represents.high
+#print axioms HP.Marker.sample_length
+#print axioms HP.Marker.sample_exists
+#print axioms HP.Marker.flat_length
+#print axioms HP.Marker.sample_count
+#print axioms HP.Marker.sample_bound
+#print axioms HP.Marker.Represents.extend
+#print axioms HP.Marker.Template.span_eval
+#print axioms HP.Marker.Template.map_eval
+#print axioms HP.Marker.Template.tests_size
+#print axioms HP.Marker.Template.finite_iff
+#print axioms HP.Marker.point_mem
+#print axioms HP.Marker.member_of_point
+#print axioms HP.Marker.points_iff
+#print axioms HP.Marker.find_flat
+#print axioms HP.Marker.visit_eq
+#print axioms HP.Marker.probe_eq
+#print axioms HP.Marker.probe_none
+#print axioms HP.Marker.failure_eq
+#print axioms HP.Marker.failure_iff
+#print axioms HP.Marker.failure_first
+#print axioms HP.Marker.failure_some
+#print axioms HP.Marker.covers_iff
+#print axioms HP.Marker.decideCoverage
+#print axioms HP.Marker.dot_zero
+#print axioms HP.Marker.dot_grows
+#print axioms HP.Marker.Template.expose
+#print axioms HP.Marker.Template.bound
+#print axioms HP.Marker.ceiling_le
+#print axioms HP.Marker.exposure_bound
+#print axioms HP.Marker.growing_iff
+#print axioms HP.Marker.accepts_bad
+#print axioms HP.Marker.missed_iff
+#print axioms HP.Marker.extra_some
+#print axioms HP.Marker.exact_tests
+#print axioms HP.Marker.exact_iff
+#print axioms HP.Marker.decideExact
+#print axioms HP.MarkerExample.chain_span
+#print axioms HP.MarkerExample.chain_iff
+#print axioms HP.MarkerExample.target_span
+#print axioms HP.MarkerExample.coverage_iff
+#print axioms HP.MarkerExample.witness_iff
+#print axioms HP.MarkerExample.universal_iff
+#print axioms HP.MarkerExample.separate
+#print axioms HP.MarkerExample.rename_target
+#print axioms HP.MarkerExample.lower
+
 open Lean in
 run_cmd do
   let env ← getEnv

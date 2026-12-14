@@ -20,7 +20,7 @@ From a target type, follow zero or more intersection projections. Stop at any ma
 1. Every closed hereditary permutation has every type in $S$.
 2. For each $n$, some type in $S$ exposes a marker of depth greater than $n$.
 
-Condition 1 matters. Adding a bare $q_0$ to the full family would exclude the identity. The extra content of the theorem is that the second condition is necessary even when $S$ may use *any* types. For types in [the supported fragment](coverage.md#using-the-checker), condition 1 now has a decision procedure for each member. Quantification over arbitrary families remains separate.
+Condition 1 matters. Adding a bare $q_0$ to the full family would exclude the identity. The extra content of the theorem is that the second condition is necessary even when $S$ may use *any* types. The [fixed-type checker](HP/Matching.lean) decides condition 1 for any individual type. The [affine template decision](templates.md) checks both conditions for a whole infinite family when the marker indices are affine functions of shared natural parameters on finitely many fixed shapes. General sets of types need not have such a description.
 
 For sufficiency, take a term having every type in $S$. Project to get markers at unbounded depths. The [finite-depth theorem](HP/Characterization.lean) recovers every shallower test. This proves membership. Condition 1 supplies the other implication.
 

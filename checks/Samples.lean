@@ -120,4 +120,19 @@ def compareTrials (t : Tm) : Bool :=
 #guard probes.all compareTrials
 #eval probes.all compareTrials
 
+-- The optional shortcuts preserve the first term, including on the
+-- deeper arrows that have to continue past the identity.
+def compareQuick (A : Ty) : Bool :=
+  Quick.counterexample A == Matching.counterexample A &&
+    Quick.viaChildren A == Matching.viaChildren A &&
+    Marker.counterexample A == Matching.counterexample A
+
+def laterFail := Ty.arr (two (.q 0)) (two (.q 0))
+def laterPass := Ty.arr (.meet (two (.q 0)) (two .top)) (two (.q 0))
+#guard targets.all compareQuick
+#guard [laterFail,laterPass,.meet .top (.p 10),.q 0].all compareQuick
+#guard Quick.counterexample laterFail == some (lam (branch 0 1 [cap 0 3]))
+#guard Quick.viaChildren laterPass
+#eval targets.all compareQuick
+
 end Sample

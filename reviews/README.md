@@ -207,3 +207,25 @@ example (C A : Ty) :
 
 example : Has [] (lam (var 0)) (.p 0) := Matching.sound (by decide)
 ```
+
+## Affine marker families
+
+On 14 December 2026 separate internal readers reviewed the mathematics, Lean statements, scan measurements and [research note](../templates.md). This work extends the matching checkpoint locally. The published manuscript and its pinned proof links have not changed.
+
+### Scope and proof review
+
+We compared the question with [TLCA 20](https://tlca.di.unito.it/opltlca/opltlcasu27.html) and the marker rule and characterization with [Tatsuta, Definition 5.1 and Theorem 5.2](https://www.nii.ac.jp/TechReports/public_html/07-010E.pdf#page=7). The new question quantifies over closed hereditary permutations for a given family of targets. Tatsuta's result characterizes terms using the full marker family. The distinction also matters for [Vial's infinitary derivations](https://doi.org/10.4230/LIPIcs.FSCD.2019.33). A bounded literature search combining both spellings of hereditary permutations with coverage, marker families, type checking, cofinality and Lean did not turn up the affine decision. The term [semilinear](https://www.csa.iisc.ac.in/~deepakd/atc-common/ginsburg-spanier-PJM-1966.pdf#page=2) describes the explicit base and period vectors. No priority or external peer review is claimed.
+
+One reader checked tag separation under trimming, the two binder budgets, the row and clash cases, and the [lower-bound family](../HP/MarkerExample.lean). Their suggestion to use the cap test at the root gave the sharper $s-1$ cutoff. Allowing the observation tree to exceed the budget throughout the induction would be unsound. At budget zero, trimming the old declaration $\Omega\to q_0$ to $q_0$ loses the typing of $\lambda x.z\,x$ at the first marker. The final [transport](../HP/MarkerTransfer.lean) uses the cap condition only at the root.
+
+A second reader checked the affine recursion, the order of the visitor, recovery of the original assignment, and both ways of failing exactness. We reused `Constraint.scan_same` in [the compaction proof](../HP/MarkerNames.lean) and made the one-way effect of merging distinct names explicit. An editorial pass checked the final guarded cutoff, the lower bound, clamping of negative crossings at zero, and the meaning of “first”. One regression now uses a map that fixes every low index even outside the example's support.
+
+### Replay and computation
+
+The [fresh receipt](../evidence/verification.json) covers 114 modules, 5,131 declarations and 120 input hashes on Lean 4.33.1. Both kernel replays passed. All 539 earlier [dependency reports](../checks/axioms.txt) are unchanged. Of 97 additions, three use no axioms, 24 use only `propext`, and 70 use `propext` and `Quot.sound`. The [family samples](../checks/FamilySamples.lean) also check that every one of the 581 declarations in the eight new modules uses at most those two axioms, including private and generated declarations. Early drafts had indirect dependencies on classical choice through arithmetic proofs and instance selection. Direct inequalities and an explicit lawful equality instance removed them.
+
+The original [1,296 targets](../checks/Samples.lean) agreed on exact failures with both shortcuts. Additional cases cover success and failure beyond the first two samples. The family tests compare the collision example with its arithmetic criterion at 64 points, check the representative conditions for 256 input pairs at each of six cutoffs, and exercise an offset of $10^{12}$. Both documentation examples ran with warnings as errors. These evaluations supplement the proofs.
+
+The [scan profile](../evidence/scan.md) records both runs, including warm-ups and the slower covered subset. Each of the 624 data rows passed the [validator](../scripts/scan_profile.py). The readers traced the absence of marker matching in that pool and checked the equality proof for [Quick](../HP/Quick.lean). Timing on a shared host gives no general speed guarantee.
+
+**Open.** At span $s\ge4$ the uniform marker cutoff lies between $s-3$ and $s-1$. The next test is whether every substitution allowed at $s-2$ preserves coverage of every common type. The procedure does not decide arbitrary families or term recognition.
