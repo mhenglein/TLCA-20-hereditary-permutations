@@ -21,6 +21,8 @@ Keep claims, formal proofs, scripts, and paper sources aligned and reproducible.
   explicitly when stopping or handing off.
 - Do not overwrite another worker's branch or force-push shared history.
 
+Branch from current `origin/main` rather than stacking new branches on top of another unmerged worker branch. Keep branches short and flat: integrate small verified increments onto `main` frequently, or keep pushing consecutive steps of a speculative route to the same branch. If more than 5 unmerged worker branches accumulate, integrate and retire ready branches before opening new ones.
+
 After integration into `main`, verify that the worker branch's HEAD is merged
 (or its commits are fully incorporated), then delete the remote branch
 immediately (`git push origin --delete <branch>`, or let GitHub delete it on PR
