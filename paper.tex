@@ -28,7 +28,7 @@
 
 \title{Type characterization of hereditary permutations}
 \author{TLCA Problem 20 project}
-\date{13 December 2026}
+\date{13 December 2026, revised 14 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -49,6 +49,8 @@ for equations and disequations on tags. Matching visible heads
 and terminal tags removes the search over orders for closed
 normal marker abstractions and for known concrete links. Both
 optimizations preserve the first counterexample.
+We also decide coverage and exact characterization for finite
+lists of type templates with affine marker indices.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -2657,6 +2659,59 @@ There is still a universal quantifier over the members of an
 arbitrary infinite family and an unboundedness condition on its
 exposed indices.
 
+\subsection{A finite test for infinite families}
+There is a useful case in which both remaining conditions are
+decidable. Write $P(j)=p_{j+1}$. Fix the arrows, intersections and
+tags of a type, but allow each marker to be
+\[
+   P(c+a_1x_1+\cdots+a_rx_r),\qquad c,a_i,x_i\in\Nat .
+\]
+The coefficients can differ at each occurrence. The same parameter
+tuple is used throughout one instance. Given finitely many such
+templates we require every generated type, over all tuples.
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/ee2749c6efa1649d729ebb93e3b93e499e7cdbab/HP/Templates.lean\#L185}{Coverage} means every closed
+hereditary permutation has every required type.
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/ee2749c6efa1649d729ebb93e3b93e499e7cdbab/HP/TemplateExact.lean\#L144}{Exactness} also requires
+that no other closed term has all those types.
+
+For one template let $s$ be the largest number of arrows on a path,
+$m$ the number of marker occurrences and $B=\max(s-1,0)$.
+The \href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/ee2749c6efa1649d729ebb93e3b93e499e7cdbab/HP/MarkerTransfer.lean}{renaming lemma} preserves
+coverage when indices below $B$ are fixed and indices at least $B$
+are sent to indices at least $B$. The map may identify indices.
+This implication is directional. Knowing that a type with two
+identical markers is covered does not justify separating them.
+
+The \href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/ee2749c6efa1649d729ebb93e3b93e499e7cdbab/HP/Affine.lean\#L155}{sampler} gives each parameter
+$B$ small branches and one large branch. For a small branch substitute
+its value and recurse. For a large branch write the forms as $ax+b$
+and first sample the remaining coordinates in the offsets $b$.
+Then choose $x\ge B$ avoiding crossings of unequal slopes at
+that sample. There are at most $m^2$ exclusions. Consequently the
+full list has $(B+1)^r$ tuples, with entries at most $B+m^2$.
+Two forms equal at a large sample have equal slopes and equal
+sampled offsets. By induction the offsets agree at the represented
+tuple too. Every changed index stays above or at $B$ at both ends.
+Thus a single renaming takes the representative to the actual
+instance. The converse for the entire test follows because every
+representative is itself an instance.
+
+For example put $F(j)=P(j)\to\Omega$. In
+\[
+  \bigl(F(y)\cap(F(x)\cap F(2y))\bigr)\to F(x+y)
+\]
+the identity requires $x+y$ to equal one of $y,x,2y$.
+All four Boolean pairs pass this test. The sampler also checks
+$(3,1)$, where the identity fails. The
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/ee2749c6efa1649d729ebb93e3b93e499e7cdbab/templates.md}{worked example} shows why a single
+fixed value for every large coordinate would be unsound.
+
+Finally, an exposed marker is reached by intersection projections
+alone. Its indices are unbounded precisely when one of its coefficients
+is positive. With finitely many templates, such an occurrence together
+with coverage gives exactness by \cref{thm:6}. This reasoning does
+not cover unbounded arrow shapes or general relations among parameters.
+
 \appendix
 \section{Formal verification and reproducibility}\label{sec:check}
 
@@ -2682,9 +2737,9 @@ core axioms. Finally, it replays the modules and runs Lean's bundled
 \toprule
 Check & Verified scope\\
 \midrule
-Project modules, including the root & 106\\
-Declarations, including generated ones & 4,550\\
-Exact named axiom checks & 539\\
+Project modules, including the root & 114\\
+Declarations, including generated ones & 5,131\\
+Exact named axiom checks & 636\\
 Admissions and project-defined axioms & 0\\
 \bottomrule
 \end{tabular*}
@@ -2699,9 +2754,9 @@ and the 79 named checks for matching.
 Five named results also use
 \term{Classical.choice} for the unrestricted family criteria.
 See the
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/c70c913b0b618fc3be1ba63c9da68894d594e6c8/checks/axioms.txt}{axiom list}
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/ee2749c6efa1649d729ebb93e3b93e499e7cdbab/checks/axioms.txt}{axiom list}
 and the
-\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/c70c913b0b618fc3be1ba63c9da68894d594e6c8/evidence/verification.json}{replay receipt}.
+\href{https://github.com/mhenglein/TLCA-20-hereditary-permutations/blob/ee2749c6efa1649d729ebb93e3b93e499e7cdbab/evidence/verification.json}{replay receipt}.
 
 \subsection{Scope of the verification}
 
