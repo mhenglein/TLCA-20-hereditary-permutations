@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Cite this software and the exact revision you used. Cite the original mathematical results and their authors separately."
+title: "TLCA 20 · Type characterization of hereditary permutations"
+type: software
+authors:
+  - name: "TLCA Problem 20 project"
+repository-code: "https://github.com/mhenglein/TLCA-20-hereditary-permutations"
+license: MIT
